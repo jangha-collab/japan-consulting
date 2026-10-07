@@ -1,0 +1,119 @@
+import './styles.css';
+import { authEnabled, fetchMemberCount, formatMemberCount, getSession, onAuthChange } from './auth/auth';
+import { runRetention } from './storage/retention';
+import { loadSettings } from './storage/settings';
+import { recoverUnfinished } from './storage/videoStore';
+import { mountAuthScreen } from './ui/authScreen';
+import { mountLibraryScreen } from './ui/libraryScreen';
+import { mountRecordScreen } from './ui/recordScreen';
+import { mountReportScreen } from './ui/reportScreen';
+import { mountSettingsScreen } from './ui/settingsScreen';
+import { toast } from './util';
+
+const TABS = [
+  { route: '', label: '녹화', icon: '●' },
+  { route: 'library', label: '기록', icon: '▤' },
+  { route: 'report', label: '분석', icon: '▥' },
+  { route: 'settings', label: '설정', icon: '⚙' },
+] as const;
+type Route = (typeof TABS)[number]['route'];
+
+const app = document.getElementById('app')!;
+let booted = false;
+
+/** 실제 가입자 수를 상단에 표시(임의로 부풀리지 않는다). */
+async function showMemberCount(): Promise<void> {
+  const n = await fetchMemberCount();
+  const badge = app.querySelector<HTMLElement>('#memberBadge');
+  if (!badge || n === null) return;
+  badge.textContent = formatMemberCount(n);
+  badge.hidden = false;
+}
+
+function bootApp(email?: string): void {
+  if (booted) return;
+  booted = true;
+  app.innerHTML = `
+    <header class="top"><h1>케어캠</h1><span class="sub">요양보호사 보호용 바디캠</span><span class="member-badge" id="memberBadge" hidden></span></header>
+    <main>
+      ${TABS.map((t) => `<section class="screen" data-route="${t.route}" aria-label="${t.label}" hidden></section>`).join('')}
+    </main>
+    <nav class="tabs">${TABS.map((t) => `<a href="#/${t.route}" data-route="${t.route}"><span aria-hidden="true">${t.icon}</span>${t.label}</a>`).join('')}</nav>
+  `;
+  const screenEl = (r: Route) => app.querySelector<HTMLElement>(`.screen[data-route="${r}"]`)!;
+
+  // 녹화 화면은 녹화 중 다른 탭으로 가도 카메라 미리보기가 유지되도록 숨기기만 한다.
+  const record = mountRecordScreen(screenEl(''), () => void housekeeping());
+  const library = mountLibraryScreen(screenEl('library'), (id) => record.recorder.activeSegmentId === id);
+  const report = mountReportScreen(screenEl('report'));
+  const settings = mountSettingsScreen(screenEl('settings'), () => void record.refresh(), () => record.recorder.status.recording, email);
+  const refreshers: Record<Route, () => Promise<void>> = {
+    '': record.refresh,
+    library: library.refresh,
+    report: report.refresh,
+    settings: settings.refresh,
+  };
+
+  function currentRoute(): Route {
+    const r = location.hash.replace(/^#\/?/, '');
+    return (TABS.some((t) => t.route === r) ? r : '') as Route;
+  }
+
+  function show(): void {
+    const route = currentRoute();
+    for (const t of TABS) {
+      screenEl(t.route).hidden = t.route !== route;
+      app.querySelector(`.tabs a[data-route="${t.route}"]`)!.toggleAttribute('aria-current', t.route === route);
+    }
+    void refreshers[route]();
+  }
+
+  /** 강제 종료된 녹화 복구 + 자동삭제 */
+  async function housekeeping(): Promise<void> {
+    try {
+      // 녹화 중에는 진행 중인 파일과 겹치지 않도록 복구를 건너뛴다.
+      if (!record.recorder.status.recording) await recoverUnfinished();
+      const { retentionDays } = await loadSettings();
+      const r = await runRetention(retentionDays);
+      if (r.deletedSegments) toast(`보관 기간(${retentionDays}일)이 지난 영상 ${r.deletedSegments}개를 자동삭제했습니다.`);
+    } catch (err) {
+      console.error(err);
+    }
+    void refreshers[currentRoute()]();
+  }
+
+  window.addEventListener('hashchange', show);
+  window.addEventListener('beforeunload', (e) => {
+    if (record.recorder.status.recording) e.preventDefault();
+  });
+
+  (async () => {
+    const s = await loadSettings();
+    if (!s.noticeAccepted && currentRoute() === '') location.hash = '#/settings';
+    show();
+    await housekeeping();
+    setInterval(() => void housekeeping(), 60 * 60_000);
+  })();
+
+  void showMemberCount();
+  setInterval(() => void showMemberCount(), 30 * 60_000);
+}
+
+(async () => {
+  if (!authEnabled) {
+    // Supabase 미설정: 회원가입 없이 기기 단독 모드(개발·자체 배포용)
+    bootApp();
+    return;
+  }
+  const session = await getSession();
+  if (session) bootApp(session.user.email);
+  else mountAuthScreen(app);
+  onAuthChange((s) => {
+    if (s && !booted) bootApp(s.user.email);
+    if (!s && booted) location.reload();
+  });
+})();
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
