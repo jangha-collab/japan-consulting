@@ -66,6 +66,12 @@ export async function signUp(email: string, password: string): Promise<{ needsCo
   return { needsConfirm: !data.session };
 }
 
+/**
+ * 카카오에 요청하는 동의항목. 카카오계정(이메일)은 비즈 앱에서만 설정할 수 있어 요청하지 않는다
+ * (설정 안 된 항목을 요청하면 카카오가 KOE205 로 막음). Supabase 의 "Allow users without an email" 과 함께 쓴다.
+ */
+export const KAKAO_SCOPES = 'profile_nickname profile_image';
+
 /** 앱(안드로이드·아이폰)에서 카카오 로그인 후 돌아올 주소. AndroidManifest·Info.plist 에 등록되어 있다. */
 export const APP_AUTH_CALLBACK = 'com.mclavis.carecam://login-callback';
 
@@ -80,14 +86,14 @@ export async function signInWithKakao(): Promise<void> {
   if (!isNativeApp()) {
     const { error } = await supabase!.auth.signInWithOAuth({
       provider: 'kakao',
-      options: { redirectTo: location.origin + location.pathname },
+      options: { redirectTo: location.origin + location.pathname, scopes: KAKAO_SCOPES },
     });
     if (error) throw error;
     return;
   }
   const { data, error } = await supabase!.auth.signInWithOAuth({
     provider: 'kakao',
-    options: { redirectTo: APP_AUTH_CALLBACK, skipBrowserRedirect: true },
+    options: { redirectTo: APP_AUTH_CALLBACK, skipBrowserRedirect: true, scopes: KAKAO_SCOPES },
   });
   if (error) throw error;
   const { Browser } = await import('@capacitor/browser');

@@ -117,6 +117,8 @@ test('카카오 로그인: 카카오 인증 페이지로 이동했다가 돌아�
   await page.getByRole('button', { name: '카카오 로그인' }).click();
   await page.waitForURL(/fake-project\.supabase\.co/);
   expect(authorizeUrl).toContain('provider=kakao');
+  // 비즈 앱이 아니어도 되도록 이메일(account_email)은 요청하지 않는다
+  expect(new URL(authorizeUrl).searchParams.get('scopes')).toBe('profile_nickname profile_image');
   expect(decodeURIComponent(authorizeUrl)).toContain('redirect_to=http://localhost:5174/');
 
   // 카카오 → Supabase 가 토큰을 붙여 앱 주소로 돌려보낸 상황
