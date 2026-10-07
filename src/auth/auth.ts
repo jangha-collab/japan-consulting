@@ -75,6 +75,8 @@ export const APP_AUTH_CALLBACK = 'com.mclavis.carecam://login-callback';
  * - 앱: 시스템 브라우저로 카카오 로그인 → 앱으로 돌아오는 링크(appUrlOpen)에서 토큰을 받아 로그인한다.
  */
 export async function signInWithKakao(): Promise<void> {
+  // Supabase 에서 카카오가 꺼져 있으면 영어 오류 페이지로 이동하지 않고 앱 안에서 안내한다.
+  if (!(await kakaoEnabled())) throw new Error('provider is not enabled');
   if (!isNativeApp()) {
     const { error } = await supabase!.auth.signInWithOAuth({
       provider: 'kakao',
@@ -90,6 +92,19 @@ export async function signInWithKakao(): Promise<void> {
   if (error) throw error;
   const { Browser } = await import('@capacitor/browser');
   await Browser.open({ url: data.url, presentationStyle: 'popover' });
+}
+
+/** Supabase 공개 설정에서 카카오 로그인이 켜져 있는지 확인한다. 확인할 수 없으면 시도는 허용한다. */
+export async function kakaoEnabled(): Promise<boolean> {
+  if (!url || !anonKey) return false;
+  try {
+    const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey } });
+    if (!res.ok) return true;
+    const body = (await res.json()) as { external?: Record<string, boolean> };
+    return body.external?.kakao !== false;
+  } catch {
+    return true;
+  }
 }
 
 /** 로그인 후 돌아온 주소(#access_token=…&refresh_token=… 또는 ?error_description=…)를 해석한다. */
@@ -209,7 +224,8 @@ export function authErrorMessage(err: unknown): string {
   if (/Password should be/i.test(msg)) return '비밀번호는 8자 이상으로 입력해 주세요.';
   if (/expired|invalid.*(otp|token)|token.*(expired|invalid)/i.test(msg)) return '인증번호가 틀렸거나 만료되었습니다. 메일을 다시 받아 주세요.';
   if (/same.*password|different from the old/i.test(msg)) return '이전과 다른 비밀번호를 입력해 주세요.';
-  if (/provider is not enabled|Unsupported provider/i.test(msg)) return '카카오 로그인이 아직 준비되지 않았습니다. 이메일로 가입해 주세요.';
+  if (/provider is not enabled|Unsupported provider/i.test(msg))
+    return '카카오 로그인이 아직 준비되지 않았습니다(관리자 설정 필요). 지금은 이메일로 가입·로그인해 주세요.';
   if (/access_denied|cancel/i.test(msg)) return '카카오 로그인을 취소했습니다.';
   if (/rate limit|security purposes/i.test(msg)) return '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
   if (/fetch|network/i.test(msg)) return '인터넷 연결을 확인해 주세요. (회원가입·로그인에만 인터넷이 필요합니다)';
