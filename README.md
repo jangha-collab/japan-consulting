@@ -85,8 +85,8 @@ Supabase 대시보드에서 한 번 해야 할 일:
 2. **앱 키**에서 **REST API 키**를 복사합니다.
 3. **카카오 로그인 → 활성화 설정 ON**, **Redirect URI**에 `https://utfvofmamcomkdmhqdrg.supabase.co/auth/v1/callback` 등록
 4. **카카오 로그인 → 보안 → Client Secret** 코드 생성 후 **활성화 상태: 사용함**, 코드를 복사합니다.
-5. **카카오 로그인 → 동의항목**: 닉네임은 "필수 동의", 프로필 사진은 "선택 동의"로 설정합니다. 앱은 카카오계정(이메일)을 요청하지 않으므로 비즈 앱 전환은 필요 없습니다(설정 안 된 항목을 요청하면 KOE205 오류). **카카오 로그인 → 일반**의 사용 설정도 ON 이어야 합니다(KOE004).
-6. Supabase → **Authentication → Sign In / Providers → Kakao** 를 켜고 REST API 키(Client ID)와 Client Secret 을 넣습니다. **Allow users without an email** 을 반드시 켭니다.
+5. **카카오 로그인 → 동의항목**: 닉네임은 "필수 동의", 프로필 사진은 "선택 동의", **카카오계정(이메일)은 "선택 동의"**로 설정합니다. Supabase 가 카카오에 이메일(account_email)을 항상 함께 요청하므로, 이메일 동의항목이 설정되지 않으면 KOE205 오류가 납니다. 이메일 동의항목은 비즈 앱에서만 설정할 수 있으니 먼저 **앱 → 일반 → 앱 아이콘**에 로고(`docs/store/carecam-logo-512.png`)를 등록하고 **비즈니스 정보 → 개인 개발자 비즈 앱 전환**을 진행합니다. **카카오 로그인 → 일반**의 사용 설정도 ON 이어야 합니다(KOE004).
+6. Supabase → **Authentication → Sign In / Providers → Kakao** 를 켜고 REST API 키(Client ID)와 Client Secret 을 넣습니다. **Allow users without an email** 도 켜 둡니다(이메일 제공에 동의하지 않은 사용자도 가입 가능).
 7. Supabase → **Authentication → URL Configuration → Redirect URLs** 에 `com.mclavis.carecam://login-callback` 을 추가합니다(앱에서 로그인 후 돌아오는 주소).
 8. 카카오 가입자도 가입자 수에 포함되도록 `supabase/schema.sql` 을 다시 실행합니다.
 

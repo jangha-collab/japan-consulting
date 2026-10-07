@@ -67,8 +67,8 @@ export async function signUp(email: string, password: string): Promise<{ needsCo
 }
 
 /**
- * 카카오에 요청하는 동의항목. 카카오계정(이메일)은 비즈 앱에서만 설정할 수 있어 요청하지 않는다
- * (설정 안 된 항목을 요청하면 카카오가 KOE205 로 막음). Supabase 의 "Allow users without an email" 과 함께 쓴다.
+ * 카카오에 요청하는 동의항목. Supabase 는 여기에 account_email 을 항상 기본으로 덧붙이므로
+ * 카카오 앱에서 카카오계정(이메일) 동의항목(비즈 앱 필요)을 설정해 두어야 KOE205 가 나지 않는다.
  */
 export const KAKAO_SCOPES = 'profile_nickname profile_image';
 
