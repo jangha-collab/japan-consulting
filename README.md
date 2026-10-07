@@ -66,12 +66,15 @@ npx cap open android   # 또는 npx cap open ios
 - 카메라는 **https** 주소에서만 동작합니다.
 
 ## 회원 기능 설정 (Supabase 무료 플랜)
-1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다.
-2. SQL Editor에서 [`supabase/schema.sql`](supabase/schema.sql)을 실행합니다. 가입자 수 함수와 회원 탈퇴 함수가 만들어집니다.
-3. Authentication → URL Configuration의 Site URL과 Redirect URLs에 배포 주소 `https://carecam-mclavis.vercel.app`을 넣습니다(인증 메일 링크용).
-4. `.env.example`을 `.env.local`로 복사하고 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 채웁니다. 배포 환경에도 같은 환경변수를 설정합니다.
+연결된 프로젝트: `https://utfvofmamcomkdmhqdrg.supabase.co` (서울 리전)
 
-환경변수가 비어 있으면 회원가입 없이 **기기 단독 모드**로 실행됩니다(개발용). 가입자 수는 이메일 인증을 마친 실제 회원 수이며, 오프라인일 때는 마지막으로 받은 값을 보여줍니다.
+주소와 공개 키(publishable key)는 [`.env.production`](.env.production)에 들어 있어 웹·앱 빌드에 자동으로 포함됩니다. 다른 Supabase 프로젝트로 바꾸려면 이 파일만 수정하면 됩니다. `service_role`/`sb_secret_` 키는 절대 저장소에 넣지 마세요.
+
+Supabase 대시보드에서 한 번 해야 할 일:
+1. **SQL Editor**에서 [`supabase/schema.sql`](supabase/schema.sql)을 실행합니다(가입자 수·회원 탈퇴 함수). 실행하지 않으면 가입자 수가 표시되지 않습니다.
+2. **Authentication → URL Configuration**의 Site URL과 Redirect URLs에 `https://carecam-mclavis.vercel.app`을 넣습니다(인증 메일 링크용).
+
+가입자 수는 회원가입 화면과 로그인 후 상단 배지에 표시되며(이메일 인증 완료 회원만), Supabase **Authentication → Users**에서도 볼 수 있습니다. 개발 서버(`npm run dev`)는 `.env.production`을 읽지 않으므로 회원가입 없이 기기 단독 모드로 열립니다.
 
 ## 개발
 ```bash

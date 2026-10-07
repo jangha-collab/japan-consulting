@@ -19,9 +19,8 @@
    | `ANDROID_KEYSTORE_PASSWORD` | 키스토어 비밀번호 |
    | `ANDROID_KEY_ALIAS` | `carecam` |
    | `ANDROID_KEY_PASSWORD` | 키 비밀번호 |
-   | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | (회원가입을 켤 때) Supabase 값 |
 
-   Variables 탭에는 `PUBLIC_WEB_URL`(웹 배포 주소, 인증 메일 링크용)을 넣습니다.
+   Supabase 주소·공개 키와 웹 주소는 저장소의 `.env.production`에 들어 있어 따로 등록할 필요가 없습니다.
 
 ## 2. 앱 파일 만들기
 - main 에 병합하거나 Actions → "Android 앱 빌드" → Run workflow 를 누릅니다.
