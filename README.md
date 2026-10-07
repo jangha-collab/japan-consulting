@@ -80,6 +80,16 @@ Supabase 대시보드에서 한 번 해야 할 일:
    - Reset Password: [`supabase/email-templates/reset-password.html`](supabase/email-templates/reset-password.html) (제목: `[케어캠] 비밀번호 재설정 인증번호`)
    - Confirm signup: [`supabase/email-templates/confirm-signup.html`](supabase/email-templates/confirm-signup.html) (제목: `[케어캠] 회원가입 이메일 인증`)
 
+**카카오 간편 로그인** (로그인 화면의 노란 "카카오 로그인" 버튼)
+1. [Kakao Developers](https://developers.kakao.com) → 내 애플리케이션 → **애플리케이션 추가하기**(앱 이름: 케어캠)
+2. **앱 키**에서 **REST API 키**를 복사합니다.
+3. **카카오 로그인 → 활성화 설정 ON**, **Redirect URI**에 `https://utfvofmamcomkdmhqdrg.supabase.co/auth/v1/callback` 등록
+4. **카카오 로그인 → 보안 → Client Secret** 코드 생성 후 **활성화 상태: 사용함**, 코드를 복사합니다.
+5. **카카오 로그인 → 동의항목**: 닉네임·프로필 사진을 "필수 동의"로 설정합니다. 카카오계정(이메일)은 비즈 앱 전환(개인 개발자도 가능) 후 설정할 수 있습니다.
+6. Supabase → **Authentication → Sign In / Providers → Kakao** 를 켜고 REST API 키(Client ID)와 Client Secret 을 넣습니다. 이메일 동의항목을 쓰지 않으면 **Allow users without an email** 을 켭니다.
+7. Supabase → **Authentication → URL Configuration → Redirect URLs** 에 `com.mclavis.carecam://login-callback` 을 추가합니다(앱에서 로그인 후 돌아오는 주소).
+8. 카카오 가입자도 가입자 수에 포함되도록 `supabase/schema.sql` 을 다시 실행합니다.
+
 **아이디·비밀번호 찾기**(로그인 화면 아래 링크)
 - 아이디는 가입한 이메일입니다. 이 휴대폰에서 로그인한 적이 있으면 마지막 아이디를 일부 가려서 보여줍니다(기기 안에만 저장).
 - 비밀번호는 이메일로 받은 인증번호를 입력하고 새 비밀번호를 정하면 바로 로그인됩니다. 웹 주소가 필요 없어 앱에서도 동작합니다.

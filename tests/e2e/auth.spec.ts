@@ -97,3 +97,30 @@ test('아이디·비밀번호 찾기: 인증번호로 비밀번호를 바꾸면 
   await page.getByRole('button', { name: '아이디·비밀번호 찾기' }).click();
   await expect(page.getByText('ca***@example.com')).toBeVisible();
 });
+
+test('카카오 로그인: 카카오 인증 페이지로 이동했다가 돌아오면 로그인된다', async ({ page }) => {
+  await mockSupabase(page, 3);
+  let authorizeUrl = '';
+  await page.route('https://fake-project.supabase.co/auth/v1/authorize**', async (r) => {
+    authorizeUrl = r.request().url();
+    await r.fulfill({ status: 200, contentType: 'text/html', body: '<p>kakao</p>' });
+  });
+  await page.route('https://fake-project.supabase.co/auth/v1/user**', (r) =>
+    r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...fakeSession('').user, email: undefined, app_metadata: { provider: 'kakao' } }) }),
+  );
+
+  await page.goto('/');
+  await page.screenshot({ path: 'test-results/kakao-button.png', fullPage: true });
+  await page.getByRole('button', { name: '카카오 로그인' }).click();
+  await page.waitForURL(/fake-project\.supabase\.co/);
+  expect(authorizeUrl).toContain('provider=kakao');
+  expect(decodeURIComponent(authorizeUrl)).toContain('redirect_to=http://localhost:5174/');
+
+  // 카카오 → Supabase 가 토큰을 붙여 앱 주소로 돌려보낸 상황
+  const s = fakeSession('');
+  await page.goto(`/#access_token=${s.access_token}&refresh_token=r1&expires_in=3600&expires_at=${s.expires_at}&token_type=bearer&type=signup`);
+  await expect(page.locator('#memberBadge')).toHaveText('가입 요양보호사 3명', { timeout: 10_000 });
+  await expect(page.getByRole('button', { name: /근무 시작/ })).toBeVisible();
+  await page.getByRole('link', { name: /설정/ }).click();
+  await expect(page.getByText('카카오 계정')).toBeVisible();
+});

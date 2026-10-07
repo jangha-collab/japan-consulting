@@ -12,6 +12,17 @@
 	<string>넘어짐·충격·허리 숙임 등 근무 중 몸의 움직임을 분석하기 위해 동작 센서를 사용합니다.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>녹화한 영상을 사진 앱에 저장할 때 사용합니다.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.mclavis.carecam</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.mclavis.carecam</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>ko</string>
 	<key>CFBundleDisplayName</key>
