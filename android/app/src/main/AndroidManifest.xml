@@ -18,6 +18,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- 카카오 로그인 후 브라우저에서 앱으로 돌아오는 링크: com.mclavis.carecam://login-callback -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.mclavis.carecam" android:host="login-callback" />
+            </intent-filter>
         </activity>
 
         <!-- 화면이 꺼져도 녹화를 이어가는 포그라운드 서비스 -->

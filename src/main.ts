@@ -1,5 +1,17 @@
 import './styles.css';
-import { authEnabled, fetchMemberCount, formatMemberCount, getSession, isRecoveringPassword, onAuthChange, rememberLastEmail } from './auth/auth';
+import {
+  accountLabel,
+  authEnabled,
+  authErrorMessage,
+  completeAppAuthCallback,
+  fetchMemberCount,
+  formatMemberCount,
+  getSession,
+  isRecoveringPassword,
+  onAuthChange,
+  rememberLastEmail,
+} from './auth/auth';
+import { App } from '@capacitor/app';
 import { runRetention } from './storage/retention';
 import { loadSettings } from './storage/settings';
 import { recoverUnfinished } from './storage/videoStore';
@@ -33,7 +45,7 @@ async function showMemberCount(): Promise<void> {
   badge.hidden = false;
 }
 
-function bootApp(email?: string): void {
+function bootApp(account?: string, email?: string): void {
   if (booted) return;
   booted = true;
   rememberLastEmail(email);
@@ -51,7 +63,7 @@ function bootApp(email?: string): void {
   const record = mountRecordScreen(screenEl(''), () => void housekeeping());
   const library = mountLibraryScreen(screenEl('library'), (id) => record.recorder.activeSegmentId === id);
   const report = mountReportScreen(screenEl('report'));
-  const settings = mountSettingsScreen(screenEl('settings'), () => void record.refresh(), () => record.recorder.status.recording, email);
+  const settings = mountSettingsScreen(screenEl('settings'), () => void record.refresh(), () => record.recorder.status.recording, account);
   const refreshers: Record<Route, () => Promise<void>> = {
     '': record.refresh,
     library: library.refresh,
@@ -113,15 +125,21 @@ mountFontSizeControl();
     bootApp();
     return;
   }
+  // 앱: 카카오 로그인 후 브라우저에서 앱으로 돌아오는 링크 처리
+  if (isNativeApp()) {
+    void App.addListener('appUrlOpen', ({ url }) => {
+      completeAppAuthCallback(url).catch((err) => toast(authErrorMessage(err)));
+    });
+  }
   const session = await getSession();
-  if (session) bootApp(session.user.email);
+  if (session) bootApp(accountLabel(session), session.user.email);
   else {
     document.body.classList.add('no-tabs');
     mountAuthScreen(app);
   }
   onAuthChange((s) => {
     // 비밀번호 재설정 중에는 새 비밀번호를 저장한 뒤 authScreen 이 앱을 연다.
-    if (s && !booted && !isRecoveringPassword()) bootApp(s.user.email);
+    if (s && !booted && !isRecoveringPassword()) bootApp(accountLabel(s), s.user.email);
     if (!s && booted) location.reload();
   });
 })();

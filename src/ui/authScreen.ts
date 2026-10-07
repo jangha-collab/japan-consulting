@@ -7,6 +7,7 @@ import {
   resetPasswordWithCode,
   sendPasswordResetCode,
   signIn,
+  signInWithKakao,
   signUp,
 } from '../auth/auth';
 import { saveSettings } from '../storage/settings';
@@ -22,6 +23,14 @@ export function mountAuthScreen(root: HTMLElement): void {
         <h1>케어캠</h1>
         <p>요양보호사가 스스로를 지키는 무료 바디캠</p>
         <p class="member-count" id="authCount" aria-live="polite">가입자 수 확인 중…</p>
+      </div>
+      <div id="socialBlock">
+        <button type="button" class="kakao-btn" id="kakao">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.76 1.84 5.18 4.6 6.56l-.94 3.44c-.08.3.26.54.52.37l4.07-2.69c.57.07 1.15.11 1.75.11 5.52 0 10-3.48 10-7.79S17.52 3 12 3z"/></svg>
+          <span>카카오 로그인</span>
+        </button>
+        <p class="muted small center">카카오로 시작하면 아래 이용 안내와 개인정보 처리에 동의한 것으로 봅니다.</p>
+        <p class="divider"><span>또는 이메일로</span></p>
       </div>
       <div class="segmented" role="tablist">
         <button type="button" role="tab" id="tabSignup" aria-selected="true">회원가입</button>
@@ -56,6 +65,7 @@ export function mountAuthScreen(root: HTMLElement): void {
           <h2>아이디 찾기</h2>
           <p>케어캠 아이디는 <b>가입할 때 입력한 이메일 주소</b>입니다.</p>
           <p id="lastIdHint" class="hint-box" hidden></p>
+          <p class="small"><b>카카오로 가입했다면</b> 로그인 화면의 <b>카카오 로그인</b> 버튼을 누르면 됩니다(아이디·비밀번호 필요 없음).</p>
           <p class="muted small">기억나지 않으면 메일함에서 <b>"케어캠"</b> 또는 <b>"Supabase"</b>로 검색해 가입 인증 메일을 받은 주소를 확인하세요.</p>
         </section>
         <form class="card" id="resetForm" novalidate>
@@ -142,6 +152,21 @@ export function mountAuthScreen(root: HTMLElement): void {
     }
   });
 
+  // ----- 카카오 간편 로그인 -----
+  el(root, '#kakao').addEventListener('click', async () => {
+    const btn = el<HTMLButtonElement>(root, '#kakao');
+    btn.disabled = true;
+    try {
+      await saveSettings({ noticeAccepted: true });
+      await signInWithKakao();
+    } catch (ex) {
+      err.classList.remove('info');
+      showError(authErrorMessage(ex));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   // ----- 아이디·비밀번호 찾기 -----
   const resetErr = el(root, '#resetError');
   const showResetError = (msg: string, info = false) => {
@@ -153,6 +178,7 @@ export function mountAuthScreen(root: HTMLElement): void {
     el(root, '#findView').hidden = !on;
     el(root, '#form').hidden = on;
     el(root, '.segmented').hidden = on;
+    el(root, '#socialBlock').hidden = on;
     resetErr.hidden = true;
     if (on) {
       const last = lastEmail();

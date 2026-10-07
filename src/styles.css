@@ -260,3 +260,14 @@ body.no-tabs .font-ctl { bottom: calc(16px + env(safe-area-inset-bottom)); }
 .hint-box { background: var(--brand-soft); color: var(--brand); border-radius: 10px; padding: 8px 12px; font-size: 0.9375rem; }
 #findView .card h2 { margin-top: 0; }
 #resetForm .primary { margin-top: 8px; }
+
+/* 카카오 로그인 (카카오 디자인 가이드: #FEE500 배경, 검은 말풍선, 85% 검정 글자) */
+.kakao-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-height: 52px; margin-top: 18px;
+  background: #fee500; color: rgb(0 0 0 / 0.85); border: 0; border-radius: 12px;
+  font-weight: 700; font-size: 1.0625rem;
+}
+.kakao-btn:disabled { opacity: 0.7; }
+.divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.8125rem; margin: 14px 0 0; }
+.divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid var(--border); }

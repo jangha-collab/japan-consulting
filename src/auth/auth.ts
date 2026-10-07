@@ -66,6 +66,63 @@ export async function signUp(email: string, password: string): Promise<{ needsCo
   return { needsConfirm: !data.session };
 }
 
+/** 앱(안드로이드·아이폰)에서 카카오 로그인 후 돌아올 주소. AndroidManifest·Info.plist 에 등록되어 있다. */
+export const APP_AUTH_CALLBACK = 'com.mclavis.carecam://login-callback';
+
+/**
+ * 카카오 간편 로그인(Supabase Kakao provider).
+ * - 웹: 카카오 로그인 페이지로 이동했다가 돌아오면 Supabase 가 주소의 토큰으로 자동 로그인한다.
+ * - 앱: 시스템 브라우저로 카카오 로그인 → 앱으로 돌아오는 링크(appUrlOpen)에서 토큰을 받아 로그인한다.
+ */
+export async function signInWithKakao(): Promise<void> {
+  if (!isNativeApp()) {
+    const { error } = await supabase!.auth.signInWithOAuth({
+      provider: 'kakao',
+      options: { redirectTo: location.origin + location.pathname },
+    });
+    if (error) throw error;
+    return;
+  }
+  const { data, error } = await supabase!.auth.signInWithOAuth({
+    provider: 'kakao',
+    options: { redirectTo: APP_AUTH_CALLBACK, skipBrowserRedirect: true },
+  });
+  if (error) throw error;
+  const { Browser } = await import('@capacitor/browser');
+  await Browser.open({ url: data.url, presentationStyle: 'popover' });
+}
+
+/** 로그인 후 돌아온 주소(#access_token=…&refresh_token=… 또는 ?error_description=…)를 해석한다. */
+export function parseAuthCallback(link: string): { accessToken: string; refreshToken: string } | { error: string } | null {
+  const [beforeHash, fragment = ''] = link.split('#', 2);
+  const query = beforeHash.includes('?') ? beforeHash.slice(beforeHash.indexOf('?') + 1) : '';
+  const params = new URLSearchParams([fragment, query].filter(Boolean).join('&'));
+  const accessToken = params.get('access_token');
+  const refreshToken = params.get('refresh_token');
+  if (accessToken && refreshToken) return { accessToken, refreshToken };
+  const err = params.get('error_description') ?? params.get('error');
+  return err ? { error: err } : null;
+}
+
+/** 앱으로 돌아온 카카오 로그인 링크를 처리한다. */
+export async function completeAppAuthCallback(link: string): Promise<void> {
+  if (!link.startsWith(APP_AUTH_CALLBACK)) return;
+  const { Browser } = await import('@capacitor/browser');
+  await Browser.close().catch(() => {});
+  const result = parseAuthCallback(link);
+  if (!result) return;
+  if ('error' in result) throw new Error(result.error);
+  const { error } = await supabase!.auth.setSession({ access_token: result.accessToken, refresh_token: result.refreshToken });
+  if (error) throw error;
+}
+
+/** 화면에 보여줄 계정 이름: 이메일이 없으면(카카오 이메일 미동의) "카카오 계정" */
+export function accountLabel(session: Session): string {
+  const provider = session.user.app_metadata?.provider;
+  if (session.user.email) return provider === 'kakao' ? `${session.user.email} (카카오)` : session.user.email;
+  return provider === 'kakao' ? '카카오 계정' : '로그인됨';
+}
+
 export async function signIn(email: string, password: string): Promise<void> {
   const { error } = await supabase!.auth.signInWithPassword({ email, password });
   if (error) throw error;
@@ -152,6 +209,8 @@ export function authErrorMessage(err: unknown): string {
   if (/Password should be/i.test(msg)) return '비밀번호는 8자 이상으로 입력해 주세요.';
   if (/expired|invalid.*(otp|token)|token.*(expired|invalid)/i.test(msg)) return '인증번호가 틀렸거나 만료되었습니다. 메일을 다시 받아 주세요.';
   if (/same.*password|different from the old/i.test(msg)) return '이전과 다른 비밀번호를 입력해 주세요.';
+  if (/provider is not enabled|Unsupported provider/i.test(msg)) return '카카오 로그인이 아직 준비되지 않았습니다. 이메일로 가입해 주세요.';
+  if (/access_denied|cancel/i.test(msg)) return '카카오 로그인을 취소했습니다.';
   if (/rate limit|security purposes/i.test(msg)) return '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
   if (/fetch|network/i.test(msg)) return '인터넷 연결을 확인해 주세요. (회원가입·로그인에만 인터넷이 필요합니다)';
   return '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
