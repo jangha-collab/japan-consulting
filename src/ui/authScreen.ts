@@ -1,6 +1,16 @@
-import { authErrorMessage, fetchMemberCount, formatMemberCount, resetPassword, signIn, signUp } from '../auth/auth';
+import {
+  authErrorMessage,
+  fetchMemberCount,
+  formatMemberCount,
+  lastEmail,
+  maskEmail,
+  resetPasswordWithCode,
+  sendPasswordResetCode,
+  signIn,
+  signUp,
+} from '../auth/auth';
 import { saveSettings } from '../storage/settings';
-import { el, toast } from '../util';
+import { el, esc, toast } from '../util';
 import { NOTICE_HTML } from './settingsScreen';
 
 /** 회원가입·로그인 화면. 가입자 수를 맨 위에 보여준다. */
@@ -38,8 +48,42 @@ export function mountAuthScreen(root: HTMLElement): void {
         </div>
         <p class="error" id="error" role="alert" hidden></p>
         <button type="submit" class="primary" id="submit">무료로 가입하기</button>
-        <button type="button" class="link small" id="forgot" hidden>비밀번호를 잊으셨나요?</button>
+        <button type="button" class="link small" id="forgot">아이디·비밀번호 찾기</button>
       </form>
+
+      <div id="findView" hidden>
+        <section class="card">
+          <h2>아이디 찾기</h2>
+          <p>케어캠 아이디는 <b>가입할 때 입력한 이메일 주소</b>입니다.</p>
+          <p id="lastIdHint" class="hint-box" hidden></p>
+          <p class="muted small">기억나지 않으면 메일함에서 <b>"케어캠"</b> 또는 <b>"Supabase"</b>로 검색해 가입 인증 메일을 받은 주소를 확인하세요.</p>
+        </section>
+        <form class="card" id="resetForm" novalidate>
+          <h2>비밀번호 재설정</h2>
+          <div id="resetStep1">
+            <label class="field">가입한 이메일
+              <input type="email" id="resetEmail" autocomplete="email" inputmode="email">
+            </label>
+            <button type="button" class="primary" id="sendCode">인증번호 받기</button>
+          </div>
+          <div id="resetStep2" hidden>
+            <p class="small"><b id="sentTo"></b>(으)로 보낸 메일의 <b>인증번호</b>를 입력하고 새 비밀번호를 정하세요.</p>
+            <label class="field">인증번호
+              <input type="text" id="resetCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10">
+            </label>
+            <label class="field">새 비밀번호 <small class="muted">8자 이상</small>
+              <input type="password" id="newPassword" autocomplete="new-password" minlength="8">
+            </label>
+            <label class="field">새 비밀번호 확인
+              <input type="password" id="newPassword2" autocomplete="new-password" minlength="8">
+            </label>
+            <button type="submit" class="primary" id="resetSubmit">비밀번호 변경</button>
+            <button type="button" class="link small" id="resendCode">인증번호 다시 받기</button>
+          </div>
+          <p class="error" id="resetError" role="alert" hidden></p>
+        </form>
+        <button type="button" class="link small" id="backToLogin">← 로그인으로 돌아가기</button>
+      </div>
       <p class="muted center small">회원가입·로그인에만 인터넷이 필요합니다. 한 번 로그인하면 인터넷 없이도 녹화할 수 있습니다.</p>
     </div>
   `;
@@ -52,7 +96,6 @@ export function mountAuthScreen(root: HTMLElement): void {
     el(root, '#tabSignup').setAttribute('aria-selected', String(m === 'signup'));
     el(root, '#tabLogin').setAttribute('aria-selected', String(m === 'login'));
     el(root, '#signupOnly').hidden = m === 'login';
-    el(root, '#forgot').hidden = m === 'signup';
     el(root, '#pwHint').hidden = m === 'login';
     el<HTMLInputElement>(root, '#password').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
     submit.textContent = m === 'signup' ? '무료로 가입하기' : '로그인';
@@ -99,14 +142,77 @@ export function mountAuthScreen(root: HTMLElement): void {
     }
   });
 
-  el(root, '#forgot').addEventListener('click', async () => {
-    const email = el<HTMLInputElement>(root, '#email').value.trim();
-    if (!email) return showError('이메일을 먼저 입력해 주세요.');
+  // ----- 아이디·비밀번호 찾기 -----
+  const resetErr = el(root, '#resetError');
+  const showResetError = (msg: string, info = false) => {
+    resetErr.textContent = msg;
+    resetErr.classList.toggle('info', info);
+    resetErr.hidden = false;
+  };
+  const showFind = (on: boolean) => {
+    el(root, '#findView').hidden = !on;
+    el(root, '#form').hidden = on;
+    el(root, '.segmented').hidden = on;
+    resetErr.hidden = true;
+    if (on) {
+      const last = lastEmail();
+      const hint = el(root, '#lastIdHint');
+      hint.hidden = !last;
+      if (last) hint.innerHTML = `이 휴대폰에서 마지막으로 로그인한 아이디: <b>${esc(maskEmail(last))}</b>`;
+      const typed = el<HTMLInputElement>(root, '#email').value.trim();
+      el<HTMLInputElement>(root, '#resetEmail').value = typed || last || '';
+    }
+  };
+  el(root, '#forgot').addEventListener('click', () => showFind(true));
+  el(root, '#backToLogin').addEventListener('click', () => {
+    showFind(false);
+    setMode('login');
+  });
+
+  let resetEmail = '';
+  const sendCode = async () => {
+    const email = el<HTMLInputElement>(root, '#resetEmail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showResetError('가입한 이메일 주소를 입력해 주세요.');
+    const btn = el<HTMLButtonElement>(root, '#sendCode');
+    btn.disabled = true;
     try {
-      await resetPassword(email);
-      toast('비밀번호 재설정 메일을 보냈습니다.');
+      await sendPasswordResetCode(email);
+      resetEmail = email;
+      el(root, '#sentTo').textContent = email;
+      el(root, '#resetStep1').hidden = true;
+      el(root, '#resetStep2').hidden = false;
+      showResetError('인증번호를 보냈습니다. 메일이 안 보이면 스팸함도 확인해 주세요.', true);
+      el<HTMLInputElement>(root, '#resetCode').focus();
     } catch (ex) {
-      showError(authErrorMessage(ex));
+      showResetError(authErrorMessage(ex));
+    } finally {
+      btn.disabled = false;
+    }
+  };
+  el(root, '#sendCode').addEventListener('click', () => void sendCode());
+  el(root, '#resendCode').addEventListener('click', () => {
+    el(root, '#resetStep1').hidden = false;
+    el(root, '#resetStep2').hidden = true;
+    void sendCode();
+  });
+
+  el(root, '#resetForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const code = el<HTMLInputElement>(root, '#resetCode').value.replace(/\s/g, '');
+    const pw = el<HTMLInputElement>(root, '#newPassword').value;
+    if (!/^\d{6,10}$/.test(code)) return showResetError('메일로 받은 숫자 인증번호를 입력해 주세요.');
+    if (pw.length < 8) return showResetError('새 비밀번호는 8자 이상으로 입력해 주세요.');
+    if (pw !== el<HTMLInputElement>(root, '#newPassword2').value) return showResetError('새 비밀번호가 서로 다릅니다.');
+    const btn = el<HTMLButtonElement>(root, '#resetSubmit');
+    btn.disabled = true;
+    try {
+      await resetPasswordWithCode(resetEmail, code, pw);
+      toast('비밀번호를 바꿨습니다. 로그인되었습니다.');
+      // 새 비밀번호로 로그인된 상태이므로 다시 열면 바로 앱이 시작된다.
+      setTimeout(() => location.reload(), 800);
+    } catch (ex) {
+      showResetError(authErrorMessage(ex));
+      btn.disabled = false;
     }
   });
 

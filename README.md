@@ -76,6 +76,14 @@ Supabase 대시보드에서 한 번 해야 할 일:
 1. **SQL Editor**에서 [`supabase/schema.sql`](supabase/schema.sql)을 실행합니다(가입자 수·회원 탈퇴 함수). 실행하지 않으면 가입자 수가 표시되지 않습니다.
 2. **Authentication → URL Configuration**의 Site URL과 Redirect URLs에 `https://carecam-mclavis.vercel.app`을 넣습니다(인증 메일 링크용).
 
+3. **Authentication → Emails**에서 메일 내용을 한글로 바꿉니다. 비밀번호 찾기는 메일의 **인증번호**를 앱에 입력하는 방식이라, Reset Password 템플릿에 `{{ .Token }}`이 꼭 들어가야 합니다.
+   - Reset Password: [`supabase/email-templates/reset-password.html`](supabase/email-templates/reset-password.html) (제목: `[케어캠] 비밀번호 재설정 인증번호`)
+   - Confirm signup: [`supabase/email-templates/confirm-signup.html`](supabase/email-templates/confirm-signup.html) (제목: `[케어캠] 회원가입 이메일 인증`)
+
+**아이디·비밀번호 찾기**(로그인 화면 아래 링크)
+- 아이디는 가입한 이메일입니다. 이 휴대폰에서 로그인한 적이 있으면 마지막 아이디를 일부 가려서 보여줍니다(기기 안에만 저장).
+- 비밀번호는 이메일로 받은 인증번호를 입력하고 새 비밀번호를 정하면 바로 로그인됩니다. 웹 주소가 필요 없어 앱에서도 동작합니다.
+
 가입자 수는 회원가입 화면과 로그인 후 상단 배지에 표시되며(이메일 인증 완료 회원만), Supabase **Authentication → Users**에서도 볼 수 있습니다. 개발 서버(`npm run dev`)는 `.env.production`을 읽지 않으므로 회원가입 없이 기기 단독 모드로 열립니다.
 
 ## 개발

@@ -1,5 +1,5 @@
 import './styles.css';
-import { authEnabled, fetchMemberCount, formatMemberCount, getSession, onAuthChange } from './auth/auth';
+import { authEnabled, fetchMemberCount, formatMemberCount, getSession, isRecoveringPassword, onAuthChange, rememberLastEmail } from './auth/auth';
 import { runRetention } from './storage/retention';
 import { loadSettings } from './storage/settings';
 import { recoverUnfinished } from './storage/videoStore';
@@ -36,6 +36,7 @@ async function showMemberCount(): Promise<void> {
 function bootApp(email?: string): void {
   if (booted) return;
   booted = true;
+  rememberLastEmail(email);
   document.body.classList.remove('no-tabs');
   app.innerHTML = `
     <header class="top"><h1>케어캠</h1><span class="sub">요양보호사 보호용 바디캠</span><span class="member-badge" id="memberBadge" hidden></span></header>
@@ -119,7 +120,8 @@ mountFontSizeControl();
     mountAuthScreen(app);
   }
   onAuthChange((s) => {
-    if (s && !booted) bootApp(s.user.email);
+    // 비밀번호 재설정 중에는 새 비밀번호를 저장한 뒤 authScreen 이 앱을 연다.
+    if (s && !booted && !isRecoveringPassword()) bootApp(s.user.email);
     if (!s && booted) location.reload();
   });
 })();
