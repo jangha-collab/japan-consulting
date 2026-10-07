@@ -140,7 +140,8 @@ test('카카오 로그인: Supabase 에서 꺼져 있으면 오류 페이지로 
   });
   await page.goto('/');
   await page.getByRole('button', { name: '카카오 로그인' }).click();
-  await expect(page.getByText('카카오 로그인이 아직 준비되지 않았습니다')).toBeVisible();
+  await expect(page.locator('#kakaoError')).toContainText('카카오 로그인이 아직 준비되지 않았습니다');
+  await expect(page.locator('.toast')).toContainText('카카오 로그인이 아직 준비되지 않았습니다');
   expect(page.url()).toContain('localhost:5174');
   expect(authorizeCalled).toBe(false);
 });

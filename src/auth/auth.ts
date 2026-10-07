@@ -97,13 +97,18 @@ export async function signInWithKakao(): Promise<void> {
 /** Supabase 공개 설정에서 카카오 로그인이 켜져 있는지 확인한다. 확인할 수 없으면 시도는 허용한다. */
 export async function kakaoEnabled(): Promise<boolean> {
   if (!url || !anonKey) return false;
+  // 응답이 늦으면(약한 신호 등) 5초 뒤 확인을 포기하고 로그인을 시도한다.
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
   try {
-    const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey } });
+    const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey }, signal: ctrl.signal });
     if (!res.ok) return true;
     const body = (await res.json()) as { external?: Record<string, boolean> };
     return body.external?.kakao !== false;
   } catch {
     return true;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
