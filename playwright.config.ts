@@ -14,7 +14,7 @@ export default defineConfig({
   timeout: 60_000,
   projects: [
     // Supabase 미설정(기기 단독 모드)
-    { name: 'local', testMatch: /record\.spec/, use: { ...use, baseURL: 'http://localhost:5173' } },
+    { name: 'local', testMatch: /(record|fontsize)\.spec/, use: { ...use, baseURL: 'http://localhost:5173' } },
     // 가짜 Supabase 주소로 회원가입 흐름 확인(네트워크는 테스트에서 가로챔)
     { name: 'auth', testMatch: /auth\.spec/, use: { ...use, baseURL: 'http://localhost:5174' } },
   ],

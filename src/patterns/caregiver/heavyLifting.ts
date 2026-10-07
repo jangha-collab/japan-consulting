@@ -9,7 +9,7 @@ export const heavyLifting: RealtimePattern = {
   name: '허리 숙임·들어올림 반복',
   description:
     '가슴에 착용한 휴대폰이 45° 이상 앞으로 기울어진 상태가 3초 이상 이어진 뒤 다시 바로 서면 "숙임 1회"로 기록한다. 이승·체위변경·목욕 보조 등 요통 위험 동작의 빈도를 시간대별로 보여준다.',
-  signals: ['휴대폰 기울기(pitchDeg)'],
+  signals: ['휴대폰 기울기'],
   thresholds: { bendDeg: 45, uprightDeg: 25, minHoldSec: 3 },
   severity: 'low',
   windowSec: 30,

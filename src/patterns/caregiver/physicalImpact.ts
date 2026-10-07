@@ -9,7 +9,7 @@ export const physicalImpact: RealtimePattern = {
   name: '신체 충격(맞음·밀침 의심)',
   description:
     '가속도 크기가 순간적으로 25 m/s² 이상 변하는 충격을 "맞음·밀침 의심"으로 기록한다. 같은 시각의 영상을 바로 확인할 수 있도록 증거 후보로 표시된다.',
-  signals: ['가속도 변화량(accelJerk)'],
+  signals: ['가속도 변화량'],
   thresholds: { jerk: 25 },
   severity: 'high',
   windowSec: 1,

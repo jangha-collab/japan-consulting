@@ -9,7 +9,7 @@ export const verbalAbuseReceived: RealtimePattern = {
   name: '고성·폭언 노출',
   description:
     '최근 5초 중 3초 이상 큰 소리(-15 dBFS 이상)이면서 AI가 "고함(shout)"으로 분류하면 고성·폭언 노출로 기록한다. AI 오디오 분석이 꺼져 있으면 더 높은 음량(-10 dBFS) 기준만 사용한다.',
-  signals: ['음량(loudnessDb)', '오디오 분류(shout)'],
+  signals: ['음량', 'AI 소리 분류(고함)'],
   thresholds: { windowSec: 5, minSec: 3, loudDb: -15, loudOnlyDb: -10, shoutScore: 0.3 },
   severity: 'medium',
   windowSec: 5,

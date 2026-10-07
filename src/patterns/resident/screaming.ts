@@ -9,7 +9,7 @@ export const screaming: RealtimePattern = {
   name: '고함·비명·울음',
   description:
     '최근 10초 중 4초 이상 AI가 비명(scream) 또는 울음(crying)으로 분류하거나, 분류기가 없을 때 매우 큰 소리(-8 dBFS 이상)가 이어지면 기록한다.',
-  signals: ['오디오 분류(scream, crying)', '음량(loudnessDb)'],
+  signals: ['AI 소리 분류(비명·울음)', '음량'],
   thresholds: { windowSec: 10, minSec: 4, score: 0.4, loudOnlyDb: -8 },
   severity: 'medium',
   windowSec: 10,

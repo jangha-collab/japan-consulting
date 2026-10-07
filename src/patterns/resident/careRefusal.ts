@@ -9,7 +9,7 @@ export const careRefusal: RealtimePattern = {
   name: '돌봄 거부 의심',
   description:
     '최근 10초 중 5초 이상 사람이 가까이 있고(케어 중), 3초 이상 큰 소리(-15 dBFS 이상)가 나며, 중간 세기의 밀침(12 m/s² 이상)이 한 번 이상 있으면 돌봄 거부로 기록한다.',
-  signals: ['사람 근접(personNear)', '음량(loudnessDb)', '가속도 변화(accelJerk)'],
+  signals: ['사람 근접', '음량', '가속도 변화'],
   thresholds: { nearSec: 5, loudSec: 3, loudDb: -15, pushJerk: 12 },
   severity: 'medium',
   windowSec: 10,

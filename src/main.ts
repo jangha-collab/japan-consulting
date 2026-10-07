@@ -4,6 +4,7 @@ import { runRetention } from './storage/retention';
 import { loadSettings } from './storage/settings';
 import { recoverUnfinished } from './storage/videoStore';
 import { mountAuthScreen } from './ui/authScreen';
+import { mountFontSizeControl } from './ui/fontSize';
 import { mountLibraryScreen } from './ui/libraryScreen';
 import { mountRecordScreen } from './ui/recordScreen';
 import { mountReportScreen } from './ui/reportScreen';
@@ -33,6 +34,7 @@ async function showMemberCount(): Promise<void> {
 function bootApp(email?: string): void {
   if (booted) return;
   booted = true;
+  document.body.classList.remove('no-tabs');
   app.innerHTML = `
     <header class="top"><h1>케어캠</h1><span class="sub">요양보호사 보호용 바디캠</span><span class="member-badge" id="memberBadge" hidden></span></header>
     <main>
@@ -99,6 +101,8 @@ function bootApp(email?: string): void {
   setInterval(() => void showMemberCount(), 30 * 60_000);
 }
 
+mountFontSizeControl();
+
 (async () => {
   if (!authEnabled) {
     // Supabase 미설정: 회원가입 없이 기기 단독 모드(개발·자체 배포용)
@@ -107,7 +111,10 @@ function bootApp(email?: string): void {
   }
   const session = await getSession();
   if (session) bootApp(session.user.email);
-  else mountAuthScreen(app);
+  else {
+    document.body.classList.add('no-tabs');
+    mountAuthScreen(app);
+  }
   onAuthChange((s) => {
     if (s && !booted) bootApp(s.user.email);
     if (!s && booted) location.reload();

@@ -9,7 +9,7 @@ export const agitation: RealtimePattern = {
   name: '초조·배회 행동',
   description:
     '최근 5분 중 절반 이상 사람이 화면에 보이고, 그중 60% 이상의 시간 동안 화면 움직임이 큰데(변화 픽셀 15% 이상) 요양보호사 본인은 거의 움직이지 않았다면 초조·배회 행동으로 기록한다.',
-  signals: ['사람 감지(personVisible)', '화면 움직임(frameMotion)', '보호사 활동량(activity)'],
+  signals: ['사람 감지', '화면 움직임', '보호사 활동량'],
   thresholds: { windowSec: 300, visibleRatio: 0.5, motion: 0.15, motionRatio: 0.6, caregiverStill: 0.5 },
   severity: 'medium',
   windowSec: 300,
