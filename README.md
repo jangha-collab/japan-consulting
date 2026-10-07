@@ -20,6 +20,8 @@
 | 화면 켜진 동안 AI 자세·소리 분석 | - (카메라를 서비스가 사용) | 가능 | 가능 |
 | 배포 | Google Play / APK | App Store | 웹 주소 |
 
+- **설치 테스트용 APK**는 저장소의 고정 디버그 키(`android/app/debug.keystore`)로 서명되어, 새 버전을 기존 앱 위에 덮어 설치할 수 있습니다. (1.0.3 이하 버전이 설치돼 있다면 한 번만 앱을 삭제한 뒤 설치하세요.)
+- 안드로이드에서 **뒤로가기(취소) 버튼을 2초 안에 두 번** 누르면 앱이 종료됩니다. 녹화 중이면 녹화는 알림창에서 계속됩니다.
 - **안드로이드 APK·AAB 빌드**: GitHub Actions "Android 앱 빌드"가 main 푸시·PR·태그마다 자동 실행됩니다. 실행 결과의 Artifacts에서 APK를 내려받아 설치할 수 있습니다.
 - **Google Play 등록**: [docs/store/google-play.md](docs/store/google-play.md) (업로드 키, GitHub Secrets, 데이터 보안 양식, 포그라운드 서비스 신고 문구)
 - **App Store 등록**: [docs/store/app-store.md](docs/store/app-store.md)

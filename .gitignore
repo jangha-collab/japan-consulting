@@ -6,3 +6,4 @@ playwright-report
 *.jks
 *.keystore
 *.jks.b64
+!android/app/debug.keystore
