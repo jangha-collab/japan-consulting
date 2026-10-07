@@ -60,7 +60,7 @@ npm run test:e2e     # Playwright (가짜 카메라로 녹화·자동삭제, 가
 
 ## 무료 배포
 정적 파일만 있으면 되므로 Vercel, Netlify, GitHub Pages, Cloudflare Pages 등에 무료로 배포할 수 있습니다(`base: './'`).
-- Vercel: 프레임워크 Vite 선택, 빌드 `npm run build`, 출력 `dist`, 환경변수 2개 설정.
+- Vercel: 저장소의 `vercel.json`에 빌드 설정(Vite, `npm run build`, `dist`)과 헤더(카메라·마이크·센서 권한, 서비스워커 캐시)가 들어 있어 저장소를 Import하기만 하면 됩니다. `main`에 푸시할 때마다 자동으로 배포됩니다. 회원 기능을 켜려면 프로젝트 환경변수에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 추가하고 다시 배포하세요.
 
 ## 이용 시 법적 유의사항
 - 입소자 영상은 개인정보(건강 관련 민감정보 포함)입니다. 시설·입소자·보호자에게 알리고 동의를 받는 것을 권장합니다.
