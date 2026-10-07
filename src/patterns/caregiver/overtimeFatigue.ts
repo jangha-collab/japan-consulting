@@ -8,7 +8,7 @@ export const overtimeFatigue: RealtimePattern = {
   name: '장시간 연속 근무(휴식 부족)',
   description:
     '근무(녹화) 시작 후 4시간 이상 지났는데 최근 4시간 동안 "휴식 구간"이 한 번도 감지되지 않으면 휴식 부족으로 기록한다. 이후 1시간마다 다시 확인한다.',
-  signals: ['근무 경과 시간', '휴식 구간 이벤트(caregiver.workActivity)'],
+  signals: ['근무 경과 시간', '휴식 구간 기록(근무 활동량·휴식 구간 패턴)'],
   thresholds: { continuousHours: 4 },
   severity: 'medium',
   windowSec: 1,

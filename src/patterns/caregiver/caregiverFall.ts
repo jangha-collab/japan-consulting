@@ -9,7 +9,7 @@ export const caregiverFall: RealtimePattern = {
   name: '요양보호사 넘어짐',
   description:
     '가속도가 0에 가깝게 떨어지는 자유낙하 직후 30 m/s² 이상의 충격이 오고, 이후 2초 이상 움직임이 거의 없으면 넘어짐으로 기록한다.',
-  signals: ['가속도 최솟값(accelMin)', '가속도 최댓값(accelPeak)', '활동량(activity)'],
+  signals: ['가속도 최솟값', '가속도 최댓값', '활동량'],
   thresholds: { freeFall: 4, impact: 30, stillActivity: 0.4, stillSec: 2 },
   severity: 'high',
   windowSec: 6,

@@ -19,8 +19,8 @@ export function mountReportScreen(root: HTMLElement) {
         </select>
       </label>
       <div class="row">
-        <button type="button" id="csv">CSV</button>
-        <button type="button" id="json">JSON</button>
+        <button type="button" id="csv">표 저장(엑셀)</button>
+        <button type="button" id="json">데이터 저장</button>
         <button type="button" id="print">인쇄·PDF</button>
       </div>
     </div>

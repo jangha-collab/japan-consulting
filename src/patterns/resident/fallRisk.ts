@@ -9,7 +9,7 @@ export const fallRisk: RealtimePattern = {
   name: '입소자 낙상 의심',
   description:
     '최근 10초 안에 몸통이 세워진 상태로 보였던 사람이 갑자기 누운 자세(몸통이 수평에서 30° 이내)로 바뀌어 3초 이상 유지되면 낙상 의심으로 기록한다.',
-  signals: ['사람 감지(personVisible)', '누운 자세(personLying)'],
+  signals: ['사람 감지', '누운 자세'],
   thresholds: { lyingSec: 3 },
   severity: 'high',
   windowSec: 10,

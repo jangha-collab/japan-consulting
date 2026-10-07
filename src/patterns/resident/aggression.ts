@@ -9,7 +9,7 @@ export const aggression: RealtimePattern = {
   name: '공격행동(때림·할큄·밀침)',
   description:
     '카메라 가까이 있는 사람의 손목이 빠르게(어깨 폭의 1.5배/초 이상) 움직이고, 3초 안에 요양보호사 몸에 충격(15 m/s² 이상)이나 큰 소리가 함께 발생하면 공격행동으로 기록한다.',
-  signals: ['사람 근접(personNear)', '손목 속도(armSpeed)', '가속도 변화(accelJerk)', '음량(loudnessDb)'],
+  signals: ['사람 근접', '손목 속도', '가속도 변화', '음량'],
   thresholds: { armSpeed: 1.5, jerk: 15, loudDb: -15 },
   severity: 'high',
   windowSec: 3,
