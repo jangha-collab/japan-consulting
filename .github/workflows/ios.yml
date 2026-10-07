@@ -1,0 +1,35 @@
+name: iOS 앱 빌드 확인
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 웹 빌드
+        run: |
+          npm ci
+          npm run build
+          npx cap sync ios
+
+      # 서명 없이 시뮬레이터용으로 빌드해 코드가 컴파일되는지만 확인한다.
+      # App Store 제출용 서명 빌드는 Apple 개발자 계정 준비 후 README 의 안내를 따른다.
+      - name: 시뮬레이터 빌드 (서명 없음)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -sdk iphonesimulator -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -n 40
+          test "${PIPESTATUS[0]}" -eq 0

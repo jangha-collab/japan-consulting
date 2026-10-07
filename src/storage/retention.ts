@@ -1,4 +1,5 @@
 import { getDB, type SegmentRec } from './db';
+import { deleteNativeFile } from './nativeVideoStore';
 import { ANALYSIS_RETENTION_DAYS } from './settings';
 
 const DAY = 86_400_000;
@@ -42,6 +43,8 @@ export async function runRetention(retentionDays: number, now = Date.now()): Pro
   const segments = (await db.getAll('segments')).filter((s) => s.finalized);
   const expired = selectExpired(segments, retentionDays, now);
   let freedBytes = 0;
+  // 안드로이드 앱의 백그라운드 녹화 파일은 앱 전용 폴더에서 지운다.
+  for (const s of expired) if (s.source === 'native' && s.path) await deleteNativeFile(s.path).catch(() => {});
   if (expired.length) {
     const tx = db.transaction(['segments', 'blobs'], 'readwrite');
     for (const s of expired) {

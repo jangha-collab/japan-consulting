@@ -4,6 +4,9 @@ import { eventsBetween } from '../storage/eventStore';
 import { expiresAt } from '../storage/retention';
 import { loadSettings } from '../storage/settings';
 import { deleteSegment, extensionFor, getSegmentBlob, listSegments, setProtected } from '../storage/videoStore';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+import { fileUrl, isNativeApp } from '../native/platform';
 import { SEVERITY_LABEL, download, el, esc, fmtBytes, fmtDate, toast } from '../util';
 
 const hm = (t: number) => new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
@@ -23,11 +26,17 @@ export function mountLibraryScreen(root: HTMLElement, isActive: (segmentId: stri
   let events: EventRec[] = [];
 
   async function play(seg: SegmentRec, at = seg.start): Promise<void> {
-    const blob = await getSegmentBlob(seg.id);
-    if (!blob) return toast('영상을 찾을 수 없습니다.');
     if (currentUrl) URL.revokeObjectURL(currentUrl);
-    currentUrl = URL.createObjectURL(blob);
-    player.src = currentUrl;
+    currentUrl = undefined;
+    if (seg.source === 'native' && seg.path) {
+      // 앱 전용 폴더의 파일은 메모리에 올리지 않고 바로 재생한다.
+      player.src = fileUrl(seg.path);
+    } else {
+      const blob = await getSegmentBlob(seg.id);
+      if (!blob) return toast('영상을 찾을 수 없습니다.');
+      currentUrl = URL.createObjectURL(blob);
+      player.src = currentUrl;
+    }
     el(root, '#playerCard').hidden = false;
     el(root, '#playerInfo').textContent = `${fmtDate(seg.start)} ${hm(seg.start)}~${hm(seg.end)}`;
     player.onloadedmetadata = () => {
@@ -38,10 +47,15 @@ export function mountLibraryScreen(root: HTMLElement, isActive: (segmentId: stri
   }
 
   async function exportSeg(seg: SegmentRec, share: boolean): Promise<void> {
-    const blob = await getSegmentBlob(seg.id);
-    if (!blob) return;
     const d = new Date(seg.start);
     const name = `carecam_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${hm(seg.start).replace(':', '')}.${extensionFor(seg.mime)}`;
+    if (isNativeApp()) {
+      // 앱에서는 파일 다운로드 대신 공유 화면(내 파일에 저장, 메신저 전송 등)을 연다.
+      await shareNativeFile(seg, name).catch(() => toast('영상을 공유하지 못했습니다.'));
+      return;
+    }
+    const blob = await getSegmentBlob(seg.id);
+    if (!blob) return;
     const file = new File([blob], name, { type: seg.mime });
     if (share && navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file], title: '케어캠 영상' }).catch(() => {});
@@ -119,4 +133,27 @@ export function mountLibraryScreen(root: HTMLElement, isActive: (segmentId: stri
   el(root, '#onlyEvents').addEventListener('change', () => void refresh());
 
   return { refresh };
+}
+
+/** 앱(안드로이드·아이폰)에서 영상 파일을 공유 화면으로 내보낸다. */
+async function shareNativeFile(seg: SegmentRec, name: string): Promise<void> {
+  let uri: string;
+  if (seg.source === 'native' && seg.path) {
+    uri = `file://${seg.path}`;
+  } else {
+    const blob = await getSegmentBlob(seg.id);
+    if (!blob) throw new Error('missing blob');
+    const data = await blobToBase64(blob);
+    uri = (await Filesystem.writeFile({ path: name, data, directory: Directory.Cache })).uri;
+  }
+  await Share.share({ title: '케어캠 영상', files: [uri], dialogTitle: '영상 저장·공유' });
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] ?? '');
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(blob);
+  });
 }
