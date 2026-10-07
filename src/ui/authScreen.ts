@@ -29,6 +29,7 @@ export function mountAuthScreen(root: HTMLElement): void {
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#000" d="M12 3C6.48 3 2 6.48 2 10.78c0 2.76 1.84 5.18 4.6 6.56l-.94 3.44c-.08.3.26.54.52.37l4.07-2.69c.57.07 1.15.11 1.75.11 5.52 0 10-3.48 10-7.79S17.52 3 12 3z"/></svg>
           <span>카카오 로그인</span>
         </button>
+        <p class="error center" id="kakaoError" role="alert" hidden></p>
         <p class="muted small center">카카오로 시작하면 아래 이용 안내와 개인정보 처리에 동의한 것으로 봅니다.</p>
         <p class="divider"><span>또는 이메일로</span></p>
       </div>
@@ -155,15 +156,23 @@ export function mountAuthScreen(root: HTMLElement): void {
   // ----- 카카오 간편 로그인 -----
   el(root, '#kakao').addEventListener('click', async () => {
     const btn = el<HTMLButtonElement>(root, '#kakao');
+    const label = el(btn, 'span');
+    const kakaoErr = el(root, '#kakaoError');
+    kakaoErr.hidden = true;
     btn.disabled = true;
+    label.textContent = '카카오에 연결하는 중…';
     try {
       await saveSettings({ noticeAccepted: true });
       await signInWithKakao();
     } catch (ex) {
-      err.classList.remove('info');
-      showError(authErrorMessage(ex));
+      // 버튼 바로 아래와 화면 하단 알림 두 곳에 보여 놓치지 않게 한다.
+      const msg = authErrorMessage(ex);
+      kakaoErr.textContent = msg;
+      kakaoErr.hidden = false;
+      toast(msg);
     } finally {
       btn.disabled = false;
+      label.textContent = '카카오 로그인';
     }
   });
 
