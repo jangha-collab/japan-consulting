@@ -2,6 +2,8 @@
 
 요양보호사가 **본인 휴대폰 하나로** 근무 중 상황을 녹화하고, 폭언·폭행·허위 신고 등으로부터 스스로를 보호할 증거를 남기는 무료 웹앱입니다.
 
+**바로 사용하기: https://carecam-mclavis.vercel.app** — 휴대폰 크롬/사파리로 접속한 뒤 브라우저 메뉴의 **홈 화면에 추가**를 누르면 앱처럼 쓸 수 있습니다.
+
 - **버튼 하나**: `근무 시작` / `근무 종료`
 - **회원가입**: 이메일로 무료 가입. 화면 상단에 **실제 가입자 수**가 표시됩니다.
 - **기기 안에만 저장**: 영상·소리·분석 기록은 서버로 보내지 않습니다. 서버(Supabase)에는 로그인용 이메일만 저장됩니다.
@@ -44,7 +46,7 @@
 ## 회원 기능 설정 (Supabase 무료 플랜)
 1. [supabase.com](https://supabase.com)에서 프로젝트를 만듭니다.
 2. SQL Editor에서 [`supabase/schema.sql`](supabase/schema.sql)을 실행합니다. 가입자 수 함수와 회원 탈퇴 함수가 만들어집니다.
-3. Authentication → URL Configuration에 배포 주소를 추가합니다(인증 메일 링크용).
+3. Authentication → URL Configuration의 Site URL과 Redirect URLs에 배포 주소 `https://carecam-mclavis.vercel.app`을 넣습니다(인증 메일 링크용).
 4. `.env.example`을 `.env.local`로 복사하고 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 채웁니다. 배포 환경에도 같은 환경변수를 설정합니다.
 
 환경변수가 비어 있으면 회원가입 없이 **기기 단독 모드**로 실행됩니다(개발용). 가입자 수는 이메일 인증을 마친 실제 회원 수이며, 오프라인일 때는 마지막으로 받은 값을 보여줍니다.
@@ -60,7 +62,7 @@ npm run test:e2e     # Playwright (가짜 카메라로 녹화·자동삭제, 가
 
 ## 무료 배포
 정적 파일만 있으면 되므로 Vercel, Netlify, GitHub Pages, Cloudflare Pages 등에 무료로 배포할 수 있습니다(`base: './'`).
-- Vercel: 저장소의 `vercel.json`에 빌드 설정(Vite, `npm run build`, `dist`)과 헤더(카메라·마이크·센서 권한, 서비스워커 캐시)가 들어 있어 저장소를 Import하기만 하면 됩니다. `main`에 푸시할 때마다 자동으로 배포됩니다. 회원 기능을 켜려면 프로젝트 환경변수에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 추가하고 다시 배포하세요.
+- Vercel: 현재 https://carecam-mclavis.vercel.app 으로 배포되어 있습니다. 저장소의 `vercel.json`에 빌드 설정(Vite, `npm run build`, `dist`)과 헤더(카메라·마이크·센서 권한, 서비스워커 캐시)가 들어 있어 저장소를 Import하기만 하면 됩니다. `main`에 푸시할 때마다 자동으로 배포됩니다. 회원 기능을 켜려면 프로젝트 환경변수에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 추가하고 다시 배포하세요.
 
 ## 이용 시 법적 유의사항
 - 입소자 영상은 개인정보(건강 관련 민감정보 포함)입니다. 시설·입소자·보호자에게 알리고 동의를 받는 것을 권장합니다.
