@@ -1,21 +1,30 @@
 import { getPattern } from '../patterns';
-import { SessionRecorder, type RecorderStatus } from '../recorder/sessionRecorder';
+import { supportsBackgroundRecording } from '../native/platform';
+import { NativeSessionRecorder } from '../recorder/nativeRecorder';
+import { SessionRecorder, type Recorder, type RecorderStatus } from '../recorder/sessionRecorder';
 import { selectExpiringSoon } from '../storage/retention';
 import { loadSettings } from '../storage/settings';
 import { listSegments } from '../storage/videoStore';
 import { SEVERITY_LABEL, el, esc, fmtBytes, fmtDuration, fmtTime, toast } from '../util';
 
 export interface RecordScreen {
-  recorder: SessionRecorder;
+  recorder: Recorder;
   refresh(): Promise<void>;
 }
 
+const HINT_WEB =
+  '휴대폰을 가슴 주머니나 목걸이형 거치대에 <b>렌즈가 바깥을 향하게</b> 고정하세요. 녹화 중에는 화면이 꺼지지 않게 유지됩니다(화면을 잠그면 녹화가 멈춥니다).';
+const HINT_BACKGROUND =
+  '휴대폰을 가슴 주머니나 목걸이형 거치대에 <b>렌즈가 바깥을 향하게</b> 고정하세요. <b>녹화 중에는 화면을 꺼도 계속 녹화</b>되며, 알림창에 "케어캠 녹화 중"이 표시됩니다.';
+
 export function mountRecordScreen(root: HTMLElement, onStopped: () => void): RecordScreen {
+  const background = supportsBackgroundRecording();
   root.innerHTML = `
     <div class="banner warn" id="expiring" hidden></div>
     <div class="preview-wrap">
       <video id="preview" playsinline muted autoplay></video>
-      <div class="preview-empty" id="previewEmpty">카메라 미리보기<br><small>근무 시작을 누르면 켜집니다</small></div>
+      <div class="preview-empty" id="previewEmpty">${background ? '화면을 꺼도 녹화되는 모드' : '카메라 미리보기'}<br><small>근무 시작을 누르면 녹화가 시작됩니다</small></div>
+      <div class="preview-empty" id="bgRecording" hidden>백그라운드 녹화 진행 중<br><small>화면을 꺼도 녹화가 계속됩니다</small></div>
       <span class="rec-badge" id="recBadge" hidden>● 녹화 중</span>
     </div>
     <p class="elapsed" id="elapsed" aria-live="polite">00:00:00</p>
@@ -24,7 +33,7 @@ export function mountRecordScreen(root: HTMLElement, onStopped: () => void): Rec
       <span class="big-btn-label">근무 시작</span>
     </button>
     <div class="chips" id="sensors"></div>
-    <p class="hint" id="hint">휴대폰을 가슴 주머니나 목걸이형 거치대에 <b>렌즈가 바깥을 향하게</b> 고정하세요. 녹화 중에는 화면이 꺼지지 않게 유지됩니다(화면을 잠그면 녹화가 멈춥니다).</p>
+    <p class="hint" id="hint">${background ? HINT_BACKGROUND : HINT_WEB}</p>
     <section class="card">
       <h2>이번 근무에서 감지된 상황</h2>
       <ul class="event-list" id="liveEvents"><li class="muted">아직 없습니다.</li></ul>
@@ -43,15 +52,19 @@ export function mountRecordScreen(root: HTMLElement, onStopped: () => void): Rec
     el(btn, '.big-btn-label').textContent = s.recording ? '근무 종료' : '근무 시작';
     el(root, '#recBadge').hidden = !s.recording;
     el(root, '#previewEmpty').hidden = s.recording;
+    el(root, '#bgRecording').hidden = !(s.recording && s.background);
     document.body.classList.toggle('is-recording', s.recording);
     el(root, '#sensors').innerHTML = s.recording
-      ? [
-          chip('영상 녹화', true),
-          chip('소리', !!recorder.stream?.getAudioTracks().length),
-          chip('몸 움직임 센서', s.motion),
-          chip('AI 자세 분석', s.aiVideo, '불러오는 중'),
-          chip('AI 소리 분석', s.aiAudio, '불러오는 중'),
-        ].join('')
+      ? (s.background
+          ? [chip('영상 녹화', true), chip('소리', !!s.audio), chip('몸 움직임 센서', s.motion), chip('화면 꺼짐 녹화', true)]
+          : [
+              chip('영상 녹화', true),
+              chip('소리', !!s.audio),
+              chip('몸 움직임 센서', s.motion),
+              chip('AI 자세 분석', s.aiVideo, '불러오는 중'),
+              chip('AI 소리 분석', s.aiAudio, '불러오는 중'),
+            ]
+        ).join('')
       : '';
     const list = el(root, '#liveEvents');
     const events = s.events.filter((e) => e.severity !== 'info');
@@ -67,14 +80,24 @@ export function mountRecordScreen(root: HTMLElement, onStopped: () => void): Rec
       : '<li class="muted">아직 없습니다.</li>';
   };
 
-  const recorder = new SessionRecorder((s) => {
+  let wasRecording = false;
+  const onStatus = (s: RecorderStatus) => {
     render(s);
-    if (!s.recording) {
+    if (s.recording && !wasRecording) startElapsed(s.startedAt ?? Date.now());
+    if (!s.recording && wasRecording) {
       clearInterval(timer);
       if (s.interrupted) toast('카메라가 중단되어 녹화를 저장하고 종료했습니다. 다시 시작해 주세요.');
       onStopped();
     }
-  });
+    wasRecording = s.recording;
+  };
+  const recorder: Recorder = background ? new NativeSessionRecorder(onStatus) : new SessionRecorder(onStatus);
+
+  function startElapsed(start: number): void {
+    clearInterval(timer);
+    elapsed.textContent = fmtDuration(Date.now() - start);
+    timer = window.setInterval(() => (elapsed.textContent = fmtDuration(Date.now() - start)), 500);
+  }
 
   btn.addEventListener('click', async () => {
     if (busy) return;
@@ -94,8 +117,6 @@ export function mountRecordScreen(root: HTMLElement, onStopped: () => void): Rec
         }
         await navigator.storage?.persist?.().catch(() => false);
         await recorder.start(settings, preview);
-        const start = recorder.status.startedAt!;
-        timer = window.setInterval(() => (elapsed.textContent = fmtDuration(Date.now() - start)), 500);
       }
     } catch (err) {
       console.error(err);
@@ -123,6 +144,7 @@ export function mountRecordScreen(root: HTMLElement, onStopped: () => void): Rec
   }
 
   render(recorder.status);
+  void recorder.restore?.().catch(() => {});
   return { recorder, refresh };
 }
 

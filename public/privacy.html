@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>케어캠 개인정보처리방침</title>
+<style>
+  :root { --bg:#f8fafc; --text:#0f172a; --muted:#5b6472; --brand:#0f766e; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0d1214; --text:#e7eef0; --muted:#97a3ab; --brand:#2dd4bf; } }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif; line-height:1.7; }
+  main { max-width:720px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { color:var(--brand); font-size:1.6rem; } h2 { font-size:1.15rem; margin-top:2rem; }
+  .muted { color:var(--muted); } table { border-collapse:collapse; width:100%; } td,th { border:1px solid #8884; padding:6px 8px; text-align:left; vertical-align:top; }
+</style>
+</head>
+<body>
+<main>
+<h1>케어캠 개인정보처리방침</h1>
+<p class="muted">시행일: 2026년 10월 7일</p>
+
+<p>케어캠(이하 "앱")은 요양보호사가 근무 중 자신을 보호하기 위한 무료 바디캠 앱입니다. 앱은 <b>녹화 영상·소리·분석 기록을 서버로 보내지 않고 이용자의 휴대폰 안에만 저장</b>하도록 설계되었습니다.</p>
+
+<h2>1. 수집하는 개인정보</h2>
+<table>
+  <tr><th>항목</th><th>목적</th><th>저장 위치</th><th>보관 기간</th></tr>
+  <tr><td>이메일 주소(회원가입 시)</td><td>로그인, 비밀번호 재설정, 가입자 수 집계</td><td>인증 서버(Supabase)</td><td>회원 탈퇴 시 즉시 삭제</td></tr>
+</table>
+<p>위 외의 개인정보는 서버로 수집하지 않습니다.</p>
+
+<h2>2. 휴대폰에만 저장되는 정보</h2>
+<ul>
+  <li><b>녹화 영상과 소리:</b> 앱 전용 저장공간에만 저장합니다. 이용자가 설정한 보관 기간(1~7일)이 지나면 자동으로 삭제됩니다. 이용자가 "보호" 표시한 영상은 삭제되지 않습니다.</li>
+  <li><b>행동 분석 기록:</b> 가속도 센서, 음량, 자세 추정에서 얻은 수치와 감지된 상황 기록입니다. 90일간 보관 후 자동 삭제됩니다.</li>
+  <li>이 정보는 개발자를 포함한 누구도 원격으로 볼 수 없습니다. 이용자가 직접 "저장·공유"를 눌러 내보낼 때만 휴대폰 밖으로 나갑니다.</li>
+  <li>얼굴 인식 등 개인을 식별하는 생체정보 처리는 하지 않습니다.</li>
+</ul>
+
+<h2>3. 사용하는 권한</h2>
+<ul>
+  <li><b>카메라·마이크:</b> 근무 중 상황 녹화</li>
+  <li><b>동작 센서:</b> 넘어짐·충격·허리 숙임 분석</li>
+  <li><b>알림, 포그라운드 서비스(안드로이드):</b> 화면이 꺼져도 녹화를 이어가고, 녹화 중임을 알림창에 표시</li>
+  <li><b>인터넷:</b> 로그인, AI 분석 모델 파일 내려받기(영상은 전송하지 않음)</li>
+</ul>
+
+<h2>4. 제3자 제공 및 처리 위탁</h2>
+<p>개인정보를 제3자에게 제공하지 않습니다. 회원 인증 처리를 위해 Supabase Inc.의 인증 서비스를 이용합니다(이메일 주소만 처리).</p>
+
+<h2>5. 이용자의 권리</h2>
+<ul>
+  <li>앱의 <b>설정 → 회원 탈퇴</b>로 언제든 계정(이메일)을 삭제할 수 있습니다.</li>
+  <li><b>설정 → 모든 영상·기록 삭제</b>로 휴대폰에 저장된 모든 데이터를 지울 수 있습니다. 앱을 삭제해도 모두 지워집니다.</li>
+</ul>
+
+<h2>6. 녹화 시 유의사항</h2>
+<p>입소자의 영상은 민감한 개인정보에 해당할 수 있습니다. 시설과 입소자·보호자에게 녹화 사실을 알리고 동의를 받으십시오. 통신비밀보호법에 따라 이용자가 참여하지 않은 타인 간의 대화를 녹음해서는 안 됩니다.</p>
+
+<h2>7. 문의</h2>
+<p>개인정보 보호책임자: 엠클라비스(MClavis) · 문의: <span id="contact">[문의 이메일을 입력하세요]</span></p>
+</main>
+</body>
+</html>

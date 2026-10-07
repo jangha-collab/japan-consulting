@@ -10,6 +10,28 @@
 - **행동 패턴 분석**: 휴대폰 가속도 센서, 마이크, 카메라(AI 자세 추정)로 요양보호사와 입소자의 행동 패턴을 자동으로 기록하고, 최근 30/60/90일 리포트를 만듭니다.
 - **자동삭제**: 영상은 1~7일(사용자 선택) 보관 후 자동삭제됩니다. `🔒 보호`로 표시한 영상은 지워지지 않습니다. 분석 기록(영상 제외)은 90일 보관됩니다.
 
+## 설치형 앱 (안드로이드 · 아이폰)
+같은 코드를 [Capacitor](https://capacitorjs.com)로 감싸 설치형 앱으로도 만듭니다(`android/`, `ios/`).
+
+| | 안드로이드 앱 | 아이폰 앱 | 웹(PWA) |
+| --- | --- | --- | --- |
+| 화면을 꺼도 녹화 | **가능** (포그라운드 서비스, 알림창에 "녹화 중") | 불가(Apple 정책) — 화면 켜짐 유지 | 불가 |
+| 화면 꺼진 동안 분석 | 몸 움직임(충격·넘어짐·허리 숙임·휴식) | - | - |
+| 화면 켜진 동안 AI 자세·소리 분석 | - (카메라를 서비스가 사용) | 가능 | 가능 |
+| 배포 | Google Play / APK | App Store | 웹 주소 |
+
+- **안드로이드 APK·AAB 빌드**: GitHub Actions "Android 앱 빌드"가 main 푸시·PR·태그마다 자동 실행됩니다. 실행 결과의 Artifacts에서 APK를 내려받아 설치할 수 있습니다.
+- **Google Play 등록**: [docs/store/google-play.md](docs/store/google-play.md) (업로드 키, GitHub Secrets, 데이터 보안 양식, 포그라운드 서비스 신고 문구)
+- **App Store 등록**: [docs/store/app-store.md](docs/store/app-store.md)
+- **개인정보처리방침**: [`public/privacy.html`](public/privacy.html) — 웹 배포 주소의 `/privacy.html`을 스토어에 입력합니다. 문의 이메일을 채워 넣으세요.
+- 네이티브 녹화 코드: `android/app/src/main/java/com/mclavis/carecam/` (`RecordingService`, `BackgroundRecorderPlugin`)
+
+로컬에서 앱 빌드(Android Studio·Xcode 필요):
+```bash
+npm run build && npx cap sync
+npx cap open android   # 또는 npx cap open ios
+```
+
 ## 화면
 | 탭 | 기능 |
 | --- | --- |

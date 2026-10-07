@@ -1,4 +1,5 @@
 import { authEnabled, authErrorMessage, deleteAccount, signOut } from '../auth/auth';
+import { supportsBackgroundRecording } from '../native/platform';
 import { getDB } from '../storage/db';
 import { runRetention } from '../storage/retention';
 import { ANALYSIS_RETENTION_DAYS, QUALITY_PRESETS, loadSettings, saveSettings, type Quality } from '../storage/settings';
@@ -45,6 +46,12 @@ export function mountSettingsScreen(root: HTMLElement, onChanged: () => void, is
       </label>
       <label class="switch"><input type="checkbox" id="audio"> 소리 함께 녹음</label>
       <label class="switch"><input type="checkbox" id="ai"> AI 행동 분석 사용 (자세·소리 분류, 배터리 사용 증가)</label>
+      ${
+        supportsBackgroundRecording()
+          ? `<p class="muted small">이 앱은 <b>화면을 꺼도 녹화</b>됩니다. 화면이 꺼진 동안에는 몸 움직임(충격·넘어짐·허리 숙임·휴식) 분석만 하고, AI 자세·소리 분석은 하지 않습니다.<br>
+             녹화가 중간에 멈춘다면 휴대폰 <b>설정 → 애플리케이션 → 케어캠 → 배터리 → 제한 없음</b>으로 바꿔 주세요.</p>`
+          : ''
+      }
     </section>
     <section class="card">
       <h2>저장 공간</h2>

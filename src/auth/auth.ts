@@ -1,4 +1,5 @@
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
+import { isNativeApp } from '../native/platform';
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
@@ -9,6 +10,13 @@ export const supabase: SupabaseClient | null = url && anonKey ? createClient(url
 export const authEnabled = supabase !== null;
 
 const COUNT_CACHE_KEY = 'carecam.memberCount';
+
+/** 인증 메일 링크가 열릴 웹 주소. 앱 안의 주소(https://localhost)는 메일에서 열 수 없으므로 웹 주소를 쓴다. */
+function redirectUrl(): string | undefined {
+  const web = import.meta.env.VITE_PUBLIC_WEB_URL as string | undefined;
+  if (isNativeApp()) return web || undefined;
+  return location.origin + location.pathname;
+}
 
 /** 실제 가입자 수(이메일 인증 완료). 오프라인이면 마지막으로 받은 값을 사용한다. */
 export async function fetchMemberCount(): Promise<number | null> {
@@ -52,7 +60,7 @@ export async function signUp(email: string, password: string): Promise<{ needsCo
   const { data, error } = await supabase!.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: location.origin + location.pathname },
+    options: { emailRedirectTo: redirectUrl() },
   });
   if (error) throw error;
   return { needsConfirm: !data.session };
@@ -64,7 +72,7 @@ export async function signIn(email: string, password: string): Promise<void> {
 }
 
 export async function resetPassword(email: string): Promise<void> {
-  const { error } = await supabase!.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  const { error } = await supabase!.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl() });
   if (error) throw error;
 }
 

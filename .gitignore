@@ -3,3 +3,6 @@ dist
 test-results
 playwright-report
 *.local
+*.jks
+*.keystore
+*.jks.b64

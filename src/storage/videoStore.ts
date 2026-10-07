@@ -1,4 +1,6 @@
+import { fileUrl } from '../native/platform';
 import { getDB, type SegmentRec, type SessionRec } from './db';
+import { deleteNativeFile } from './nativeVideoStore';
 
 export async function createSession(session: SessionRec): Promise<void> {
   await (await getDB()).put('sessions', session);
@@ -64,7 +66,13 @@ export async function listSegments(): Promise<SegmentRec[]> {
 }
 
 export async function getSegmentBlob(id: string): Promise<Blob | undefined> {
-  return (await getDB()).get('blobs', id);
+  const db = await getDB();
+  const seg = await db.get('segments', id);
+  if (seg?.source === 'native' && seg.path) {
+    const res = await fetch(fileUrl(seg.path));
+    return res.ok ? res.blob() : undefined;
+  }
+  return db.get('blobs', id);
 }
 
 export async function setProtected(id: string, value: boolean): Promise<void> {
@@ -75,6 +83,8 @@ export async function setProtected(id: string, value: boolean): Promise<void> {
 
 export async function deleteSegment(id: string): Promise<void> {
   const db = await getDB();
+  const seg = await db.get('segments', id);
+  if (seg?.source === 'native' && seg.path) await deleteNativeFile(seg.path).catch(() => {});
   const tx = db.transaction(['segments', 'blobs'], 'readwrite');
   await tx.objectStore('segments').delete(id);
   await tx.objectStore('blobs').delete(id);

@@ -3,6 +3,7 @@ import { authEnabled, fetchMemberCount, formatMemberCount, getSession, onAuthCha
 import { runRetention } from './storage/retention';
 import { loadSettings } from './storage/settings';
 import { recoverUnfinished } from './storage/videoStore';
+import { isNativeApp } from './native/platform';
 import { mountAuthScreen } from './ui/authScreen';
 import { mountFontSizeControl } from './ui/fontSize';
 import { mountLibraryScreen } from './ui/libraryScreen';
@@ -121,6 +122,7 @@ mountFontSizeControl();
   });
 })();
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// 설치형 앱은 파일이 앱 안에 들어 있어 서비스워커가 필요 없다.
+if ('serviceWorker' in navigator && import.meta.env.PROD && !isNativeApp()) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }

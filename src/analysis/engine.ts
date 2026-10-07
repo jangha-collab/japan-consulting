@@ -23,6 +23,11 @@ export class AnalysisEngine {
     private readonly patterns: RealtimePattern[] = REALTIME_PATTERNS,
   ) {}
 
+  /** 이전에 감지된 같은 근무의 이벤트를 알려준다(나눠서 분석할 때 장시간 근무 판정 등에 필요). */
+  seedEvents(events: DetectedEvent[]): void {
+    this.sessionEvents.push(...events);
+  }
+
   push(sample: FeatureSample): DetectedEvent[] {
     this.samples.push(sample);
     if (this.samples.length > MAX_WINDOW) this.samples.splice(0, this.samples.length - MAX_WINDOW);

@@ -20,6 +20,10 @@ export interface SegmentRec {
   protected: boolean;
   /** 녹화가 정상 종료되어 blobs 저장소에 합쳐졌는지 */
   finalized: boolean;
+  /** 'native': 안드로이드 앱의 백그라운드 녹화 파일(blobs 대신 path 에 저장) */
+  source?: 'idb' | 'native';
+  /** source가 'native'일 때 앱 전용 폴더의 mp4 절대 경로 */
+  path?: string;
 }
 
 /** 녹화 중 10초마다 저장되는 임시 조각(앱이 갑자기 꺼져도 복구 가능) */

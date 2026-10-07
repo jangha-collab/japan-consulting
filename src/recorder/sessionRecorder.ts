@@ -1,4 +1,6 @@
+import { KeepAwake } from '@capacitor-community/keep-awake';
 import { AnalysisEngine } from '../analysis/engine';
+import { isIosApp } from '../native/platform';
 import type { DetectedEvent } from '../patterns/types';
 import { AudioSampler } from '../sensors/audioSampler';
 import { MotionSampler, requestMotionPermission } from '../sensors/motionSampler';
@@ -44,6 +46,20 @@ export interface RecorderStatus {
   motion: boolean;
   /** 카메라가 외부 요인(화면 잠금, 다른 앱의 카메라 사용 등)으로 끊겨 녹화가 중단됨 */
   interrupted?: boolean;
+  /** 소리도 함께 녹음 중인지 */
+  audio?: boolean;
+  /** 화면이 꺼져도 녹화가 계속되는 네이티브(안드로이드 앱) 녹화인지 */
+  background?: boolean;
+}
+
+/** 녹화 화면이 사용하는 공통 녹화기 인터페이스(웹: SessionRecorder, 안드로이드 앱: NativeSessionRecorder) */
+export interface Recorder {
+  status: RecorderStatus;
+  readonly background: boolean;
+  readonly activeSegmentId: string | undefined;
+  start(settings: Settings, preview: HTMLVideoElement): Promise<void>;
+  stop(): Promise<void>;
+  restore?(): Promise<void>;
 }
 
 /**
@@ -51,7 +67,8 @@ export interface RecorderStatus {
  * - 카메라·마이크 스트림을 5분 단위 영상 파일로 저장
  * - 1초마다 센서 특징값을 모아 분석 엔진에 전달
  */
-export class SessionRecorder {
+export class SessionRecorder implements Recorder {
+  readonly background = false;
   stream?: MediaStream;
   private segment?: ActiveSegment;
   private segmentTimer?: number;
@@ -108,7 +125,16 @@ export class SessionRecorder {
     await this.audio.start(this.stream, settings.aiAnalysis).catch(() => {});
     await this.video.start(preview, settings.aiAnalysis);
 
-    this.status = { recording: true, startedAt, sessionId, events: [], aiVideo: false, aiAudio: false, motion: this.motionGranted };
+    this.status = {
+      recording: true,
+      startedAt,
+      sessionId,
+      events: [],
+      aiVideo: false,
+      aiAudio: false,
+      motion: this.motionGranted,
+      audio: this.stream.getAudioTracks().length > 0,
+    };
     await this.startSegment();
     this.segmentTimer = window.setInterval(() => void this.rotateSegment(), SEGMENT_MS);
     this.tickTimer = window.setInterval(() => this.tick(), 1000);
@@ -122,6 +148,11 @@ export class SessionRecorder {
   };
 
   private async acquireWakeLock(): Promise<void> {
+    // 아이폰 앱(WKWebView)은 Wake Lock API 대신 네이티브 화면 유지 플러그인을 쓴다.
+    if (isIosApp()) {
+      await KeepAwake.keepAwake().catch(() => {});
+      return;
+    }
     try {
       this.wakeLock = await navigator.wakeLock?.request('screen');
     } catch {
@@ -193,6 +224,7 @@ export class SessionRecorder {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = undefined;
     await this.wakeLock?.release().catch(() => {});
+    if (isIosApp()) await KeepAwake.allowSleep().catch(() => {});
     this.wakeLock = undefined;
     if (this.status.sessionId) await endSession(this.status.sessionId, Date.now());
     this.status = { ...this.status, recording: false };
