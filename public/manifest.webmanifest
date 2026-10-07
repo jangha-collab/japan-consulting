@@ -1,0 +1,15 @@
+{
+  "name": "케어캠 - 요양보호사 바디캠",
+  "short_name": "케어캠",
+  "description": "요양보호사 보호용 무료 바디캠. 영상과 분석은 기기 안에만 저장됩니다.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
