@@ -71,9 +71,66 @@ export async function signIn(email: string, password: string): Promise<void> {
   if (error) throw error;
 }
 
-export async function resetPassword(email: string): Promise<void> {
+/**
+ * 비밀번호 재설정 1단계: 이메일로 인증번호(재설정 메일)를 보낸다.
+ * 메일 템플릿에 {{ .Token }} 을 넣어 두면 앱 안에서 인증번호로 재설정할 수 있다
+ * (supabase/email-templates/reset-password.html).
+ */
+export async function sendPasswordResetCode(email: string): Promise<void> {
   const { error } = await supabase!.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl() });
   if (error) throw error;
+}
+
+let recovering = false;
+
+/** 비밀번호 재설정 중(인증번호 확인 후 새 비밀번호 저장 전)에는 로그인 화면을 유지한다. */
+export function isRecoveringPassword(): boolean {
+  return recovering;
+}
+
+/** 비밀번호 재설정 2단계: 메일의 인증번호를 확인하고 새 비밀번호로 바꾼다. */
+export async function resetPasswordWithCode(email: string, code: string, newPassword: string): Promise<void> {
+  recovering = true;
+  try {
+    const { error } = await supabase!.auth.verifyOtp({ email, token: code, type: 'recovery' });
+    if (error) throw error;
+    const { error: updateError } = await supabase!.auth.updateUser({ password: newPassword });
+    if (updateError) throw updateError;
+  } catch (err) {
+    // 인증번호는 맞았지만 비밀번호 저장에 실패한 경우, 반쯤 로그인된 상태를 남기지 않는다.
+    await supabase!.auth.signOut().catch(() => {});
+    throw err;
+  } finally {
+    recovering = false;
+  }
+}
+
+const LAST_EMAIL_KEY = 'carecam.lastEmail';
+
+/** 아이디 찾기용: 이 기기에서 마지막으로 로그인한 이메일을 기억한다(기기 안에만 저장). */
+export function rememberLastEmail(email: string | undefined): void {
+  if (!email) return;
+  try {
+    localStorage.setItem(LAST_EMAIL_KEY, email);
+  } catch {
+    /* 저장 불가 무시 */
+  }
+}
+
+export function lastEmail(): string | null {
+  try {
+    return localStorage.getItem(LAST_EMAIL_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** 화면에 보여줄 때 일부를 가린다: carecam@mclavis.com → ca*****@mclavis.com */
+export function maskEmail(email: string): string {
+  const [local, domain] = email.split('@');
+  if (!domain) return email;
+  const keep = Math.min(2, Math.max(1, local.length - 1));
+  return `${local.slice(0, keep)}${'*'.repeat(Math.max(1, local.length - keep))}@${domain}`;
 }
 
 export async function signOut(): Promise<void> {
@@ -93,7 +150,9 @@ export function authErrorMessage(err: unknown): string {
   if (/Email not confirmed/i.test(msg)) return '이메일 인증이 아직 완료되지 않았습니다. 메일함을 확인해 주세요.';
   if (/already registered|already been registered/i.test(msg)) return '이미 가입된 이메일입니다. 로그인해 주세요.';
   if (/Password should be/i.test(msg)) return '비밀번호는 8자 이상으로 입력해 주세요.';
-  if (/rate limit/i.test(msg)) return '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+  if (/expired|invalid.*(otp|token)|token.*(expired|invalid)/i.test(msg)) return '인증번호가 틀렸거나 만료되었습니다. 메일을 다시 받아 주세요.';
+  if (/same.*password|different from the old/i.test(msg)) return '이전과 다른 비밀번호를 입력해 주세요.';
+  if (/rate limit|security purposes/i.test(msg)) return '요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
   if (/fetch|network/i.test(msg)) return '인터넷 연결을 확인해 주세요. (회원가입·로그인에만 인터넷이 필요합니다)';
   return '처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
 }
