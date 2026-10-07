@@ -3,7 +3,8 @@ import { authEnabled, fetchMemberCount, formatMemberCount, getSession, onAuthCha
 import { runRetention } from './storage/retention';
 import { loadSettings } from './storage/settings';
 import { recoverUnfinished } from './storage/videoStore';
-import { isNativeApp } from './native/platform';
+import { installBackButton } from './native/backButton';
+import { isNativeApp, supportsBackgroundRecording } from './native/platform';
 import { mountAuthScreen } from './ui/authScreen';
 import { mountFontSizeControl } from './ui/fontSize';
 import { mountLibraryScreen } from './ui/libraryScreen';
@@ -86,6 +87,7 @@ function bootApp(email?: string): void {
   }
 
   window.addEventListener('hashchange', show);
+  if (supportsBackgroundRecording()) installBackButton(() => record.recorder.status.recording);
   window.addEventListener('beforeunload', (e) => {
     if (record.recorder.status.recording) e.preventDefault();
   });
