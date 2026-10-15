@@ -3,19 +3,28 @@ package com.mclavis.medcheck;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.TimePickerDialog;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.telephony.PhoneNumberUtils;
 import android.text.InputType;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.GridLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Toast;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
-/** 알람 시각 2개, 보호자 번호, 호칭, 미복용 알림 시간, 테스트. */
+/** 손주 사진, 알람 시각 2개, 보호자 번호, 호칭, 미복용 알림 시간, 테스트. */
 public class SettingsActivity extends Activity {
     private static final int[] MISSED_CHOICES = {0, 10, 20, 30, 60};
+    private static final int RC_PHOTO = 1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,6 +36,40 @@ public class SettingsActivity extends Activity {
     private void render() {
         Prefs prefs = new Prefs(this);
         LinearLayout root = Ui.column(this);
+
+        Ui.add(root, Ui.text(this, "📷 손주 사진 (홈 화면 맨 위)", 26, Ui.INK, true), 4);
+        File[] photos = PhotoStore.list(this);
+        if (photos.length > 0) {
+            GridLayout grid = new GridLayout(this);
+            grid.setColumnCount(3);
+            for (File photo : photos) {
+                ImageView thumb = new ImageView(this);
+                thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                thumb.setImageBitmap(PhotoStore.load(photo, 300));
+                thumb.setOnClickListener(v -> new AlertDialog.Builder(this)
+                        .setMessage("이 사진을 뺄까요?")
+                        .setPositiveButton("빼기", (d, w) -> {
+                            PhotoStore.remove(photo);
+                            render();
+                        })
+                        .setNegativeButton("취소", null)
+                        .show());
+                GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
+                        GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
+                lp.width = 0;
+                lp.height = Ui.dp(this, 100);
+                lp.setMargins(4, 4, 4, 4);
+                grid.addView(thumb, lp);
+            }
+            Ui.add(root, grid, 4);
+            Ui.add(root, Ui.text(this, "사진을 누르면 뺄 수 있어요. 여러 장이면 5초마다 바뀌어요.", 16, Ui.GRAY, false), 4);
+        }
+        Button addPhoto = Ui.button(this, "＋ 사진 고르기 (여러 장 가능)", Ui.GREEN, 22);
+        addPhoto.setOnClickListener(v -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("image/*")
+                .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), RC_PHOTO));
+        Ui.add(root, addPhoto, 20);
 
         Ui.add(root, Ui.text(this, "⏰ 알람 시간", 26, Ui.INK, true), 4);
         for (int slot = 0; slot < Prefs.SLOT_COUNT; slot++) {
@@ -131,5 +174,36 @@ public class SettingsActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         setContentView(scroll);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != RC_PHOTO || resultCode != RESULT_OK || data == null) return;
+        List<Uri> uris = new ArrayList<>();
+        if (data.getClipData() != null) {
+            for (int i = 0; i < data.getClipData().getItemCount(); i++) uris.add(data.getClipData().getItemAt(i).getUri());
+        } else if (data.getData() != null) {
+            uris.add(data.getData());
+        }
+        Toast.makeText(this, "사진을 넣고 있어요…", Toast.LENGTH_SHORT).show();
+        // 큰 사진을 줄이는 데 시간이 걸리므로 화면을 멈추지 않게 따로 처리한다.
+        new Thread(() -> {
+            int ok = 0;
+            for (Uri uri : uris) {
+                try {
+                    PhotoStore.add(this, uri);
+                    ok++;
+                } catch (IOException | RuntimeException e) {
+                    Log.w("MedCheckPhoto", "사진 추가 실패", e);
+                }
+            }
+            int added = ok;
+            runOnUiThread(() -> {
+                Toast.makeText(this, added > 0 ? "사진 " + added + "장을 넣었어요" : "사진을 넣지 못했어요",
+                        Toast.LENGTH_SHORT).show();
+                render();
+            });
+        }).start();
     }
 }

@@ -6,16 +6,22 @@ import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.File;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -27,6 +33,9 @@ import java.util.List;
 /** 홈: 오늘 복용 상태, 다음 알람, 권한 점검, 설정·기록으로 이동. */
 public class MainActivity extends Activity {
     private static final int RC_PERMS = 1;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private ImageView photoView;
+    private int photoIndex;
 
     @Override
     protected void onResume() {
@@ -42,6 +51,7 @@ public class MainActivity extends Activity {
         int nowMin = LocalTime.now().getHour() * 60 + LocalTime.now().getMinute();
 
         LinearLayout root = Ui.column(this);
+        addPhoto(root);
         Ui.add(root, Ui.text(this, "💊 약 먹었어요", 32, Ui.INK, true), 12);
 
         if (prefs.isRinging()) {
@@ -125,6 +135,55 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(root);
         setContentView(scroll);
+    }
+
+    /** 맨 위 손주 사진. 여러 장이면 5초마다 바뀌고, 누르면 다음 사진. */
+    private void addPhoto(LinearLayout root) {
+        handler.removeCallbacks(nextPhoto);
+        File[] photos = PhotoStore.list(this);
+        if (photos.length == 0) {
+            Button add = Ui.button(this, "📷 손주 사진을 넣어 보세요", Ui.GRAY, 20);
+            add.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+            Ui.add(root, add, 16);
+            photoView = null;
+            return;
+        }
+        photoView = new ImageView(this);
+        photoView.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.rgb(0xEE, 0xEE, 0xEE));
+        bg.setCornerRadius(Ui.dp(this, 20));
+        photoView.setBackground(bg);
+        photoView.setClipToOutline(true);
+        photoView.setOnClickListener(v -> {
+            handler.removeCallbacks(nextPhoto);
+            nextPhoto.run();
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, getResources().getDisplayMetrics().heightPixels * 45 / 100);
+        lp.bottomMargin = Ui.dp(this, 16);
+        root.addView(photoView, lp);
+        photoIndex = photoIndex % photos.length;
+        showPhoto(photos);
+    }
+
+    private void showPhoto(File[] photos) {
+        if (photoView == null || photos.length == 0) return;
+        photoView.setImageBitmap(PhotoStore.load(photos[photoIndex % photos.length], 1200));
+        if (photos.length > 1) handler.postDelayed(nextPhoto, 5000);
+    }
+
+    private final Runnable nextPhoto = () -> {
+        File[] photos = PhotoStore.list(this);
+        if (photos.length == 0) return;
+        photoIndex = (photoIndex + 1) % photos.length;
+        showPhoto(photos);
+    };
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        handler.removeCallbacks(nextPhoto);
     }
 
     /** [버튼 문구, 종류] 목록. */
