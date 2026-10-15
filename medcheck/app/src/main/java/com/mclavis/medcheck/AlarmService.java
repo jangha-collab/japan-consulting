@@ -1,0 +1,189 @@
+package com.mclavis.medcheck;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.media.RingtoneManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.util.Log;
+
+/**
+ * 알람을 울리는 포그라운드 서비스. "약 먹었어요"를 눌러 Doses.markTaken → stopService 될 때까지
+ * 알람음(무한 반복)과 진동을 멈추지 않는다.
+ */
+public class AlarmService extends Service {
+    private static final String TAG = "MedCheckAlarm";
+    private static final String CHANNEL = "medicine_alarm";
+    private static final int NOTIFICATION_ID = 1;
+    private static final String ACTION_REPOST = "com.mclavis.medcheck.REPOST";
+
+    private MediaPlayer player;
+    private Vibrator vibrator;
+    private String date;
+    private int slot = -1;
+
+    public static void start(Context context, String date, int slot) {
+        Intent i = new Intent(context, AlarmService.class)
+                .putExtra(AlarmReceiver.EXTRA_DATE, date)
+                .putExtra(AlarmReceiver.EXTRA_SLOT, slot);
+        context.startForegroundService(i);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        Prefs prefs = new Prefs(this);
+        if (intent != null && intent.getStringExtra(AlarmReceiver.EXTRA_DATE) != null) {
+            date = intent.getStringExtra(AlarmReceiver.EXTRA_DATE);
+            slot = intent.getIntExtra(AlarmReceiver.EXTRA_SLOT, 0);
+        } else if (prefs.isRinging()) {
+            // 시스템이 서비스를 재시작했거나(START_STICKY) 알림을 다시 띄우는 경우
+            date = prefs.ringingDate();
+            slot = prefs.ringingSlot();
+        }
+        if (date == null || slot < 0) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        prefs.setRinging(date, slot);
+        Notification n = buildNotification(prefs);
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        } else {
+            startForeground(NOTIFICATION_ID, n);
+        }
+        if (intent == null || !ACTION_REPOST.equals(intent.getAction())) {
+            startSound();
+            startVibration();
+            openAlarmScreen();
+        }
+        return START_STICKY;
+    }
+
+    private Notification buildNotification(Prefs prefs) {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        NotificationChannel ch = new NotificationChannel(CHANNEL, "약 먹을 시간 알람", NotificationManager.IMPORTANCE_HIGH);
+        ch.setSound(null, null); // 소리는 서비스가 직접 반복 재생
+        ch.enableVibration(false);
+        ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        ch.setBypassDnd(true);
+        nm.createNotificationChannel(ch);
+
+        PendingIntent screen = PendingIntent.getActivity(this, 0, alarmScreenIntent(),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent taken = PendingIntent.getBroadcast(this, 1,
+                new Intent(this, AlarmReceiver.class)
+                        .setAction(AlarmReceiver.ACTION_TAKEN)
+                        .putExtra(AlarmReceiver.EXTRA_DATE, date)
+                        .putExtra(AlarmReceiver.EXTRA_SLOT, slot),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // 안드로이드 14+ 에서는 알림을 밀어 지울 수 있어, 지우면 바로 다시 띄운다(소리는 계속 울림).
+        PendingIntent repost = PendingIntent.getService(this, 2,
+                new Intent(this, AlarmService.class).setAction(ACTION_REPOST),
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        String title = "💊 " + Messages.slotLabel(prefs.slotMinute(slot)) + " 약 드실 시간이에요";
+        if (Prefs.TEST_DATE.equals(date)) title = "🔔 테스트 알람";
+        return new Notification.Builder(this, CHANNEL)
+                .setSmallIcon(R.drawable.ic_pill)
+                .setContentTitle(title)
+                .setContentText("약을 드신 뒤 '약 먹었어요'를 눌러 주세요")
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setContentIntent(screen)
+                .setFullScreenIntent(screen, true)
+                .setDeleteIntent(repost)
+                .addAction(new Notification.Action.Builder(null, "💊 약 먹었어요", taken).build())
+                .build();
+    }
+
+    private Intent alarmScreenIntent() {
+        return new Intent(this, AlarmActivity.class)
+                .putExtra(AlarmReceiver.EXTRA_DATE, date)
+                .putExtra(AlarmReceiver.EXTRA_SLOT, slot)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+    }
+
+    private void openAlarmScreen() {
+        try {
+            startActivity(alarmScreenIntent());
+        } catch (RuntimeException e) {
+            // 백그라운드 화면 띄우기가 막혀도 전체화면 알림이 대신 띄운다.
+            Log.w(TAG, "알람 화면 직접 열기 실패", e);
+        }
+    }
+
+    private void startSound() {
+        if (player != null) return;
+        AudioManager am = getSystemService(AudioManager.class);
+        // 알람 볼륨이 작게 맞춰져 있어도 잘 들리도록 최소 80%로 올린다.
+        int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+        int min = (int) Math.ceil(max * 0.8);
+        if (am.getStreamVolume(AudioManager.STREAM_ALARM) < min) {
+            am.setStreamVolume(AudioManager.STREAM_ALARM, min, 0);
+        }
+        Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+        if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        try {
+            MediaPlayer mp = new MediaPlayer();
+            mp.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
+            mp.setDataSource(this, uri);
+            mp.setLooping(true);
+            mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+            mp.prepare();
+            mp.start();
+            player = mp;
+        } catch (Exception e) {
+            Log.e(TAG, "알람음 재생 실패", e);
+        }
+    }
+
+    private void startVibration() {
+        if (vibrator != null) return;
+        vibrator = getSystemService(Vibrator.class);
+        if (vibrator == null || !vibrator.hasVibrator()) return;
+        long[] pattern = {0, 800, 600};
+        AudioAttributes attrs = new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build();
+        vibrator.vibrate(VibrationEffect.createWaveform(pattern, 0), attrs);
+    }
+
+    @Override
+    public void onDestroy() {
+        if (player != null) {
+            try {
+                player.stop();
+            } catch (IllegalStateException ignored) {
+            }
+            player.release();
+            player = null;
+        }
+        if (vibrator != null) {
+            vibrator.cancel();
+            vibrator = null;
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}

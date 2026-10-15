@@ -7,3 +7,4 @@ playwright-report
 *.keystore
 *.jks.b64
 !android/app/debug.keystore
+!medcheck/app/debug.keystore
