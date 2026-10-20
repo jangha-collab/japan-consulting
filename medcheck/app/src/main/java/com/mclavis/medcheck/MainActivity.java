@@ -6,8 +6,6 @@ import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -15,10 +13,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
+import android.view.Gravity;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 import java.io.File;
@@ -30,9 +28,10 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 홈: 오늘 복용 상태, 다음 알람, 권한 점검, 설정·기록으로 이동. */
+/** 홈: 손주 사진, 오늘 복약 현황, 다음 알람, 권한 점검, 설정·기록으로 이동. */
 public class MainActivity extends Activity {
     private static final int RC_PERMS = 1;
+    private static final String[] WEEK = {"월", "화", "수", "목", "금", "토", "일"};
     private final Handler handler = new Handler(Looper.getMainLooper());
     private ImageView photoView;
     private int photoIndex;
@@ -47,122 +46,138 @@ public class MainActivity extends Activity {
     private void render() {
         Prefs prefs = new Prefs(this);
         DoseLog log = new DoseLog(this);
-        String today = Schedule.dateKey(LocalDate.now());
+        LocalDate todayDate = LocalDate.now();
+        String today = Schedule.dateKey(todayDate);
         int nowMin = LocalTime.now().getHour() * 60 + LocalTime.now().getMinute();
 
-        LinearLayout root = Ui.column(this);
+        LinearLayout root = Ui.screen(this, "약 먹었어요", prefs.name() + " 복약 관리", false);
         addPhoto(root);
-        Ui.add(root, Ui.text(this, "💊 약 먹었어요", 32, Ui.INK, true), 12);
 
         if (prefs.isRinging()) {
             String date = prefs.ringingDate();
             int slot = prefs.ringingSlot();
-            Button b = Ui.button(this, "⏰ 지금 약 드실 시간!\n드셨으면 눌러 주세요", Ui.RED, 28);
+            LinearLayout alert = Ui.card(this);
+            alert.setBackground(Ui.rounded(this, Ui.DANGER_SOFT, 0, 16));
+            Ui.add(alert, Ui.text(this, "지금 약 드실 시간입니다", 22, Ui.DANGER, true), 10);
+            Button b = Ui.button(this, "약 먹었어요", Ui.SUCCESS, 26);
+            b.setMinHeight(Ui.dp(this, 72));
             b.setOnClickListener(v -> {
                 Doses.markTaken(this, date, slot);
-                Toast.makeText(this, "잘하셨어요! 알람을 껐어요.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "복용이 기록되었습니다.", Toast.LENGTH_LONG).show();
                 render();
             });
-            Ui.add(root, b, 20);
+            Ui.add(alert, b, 0);
+            Ui.add(root, alert, 16);
         }
 
-        Ui.add(root, Ui.text(this, "오늘 (" + LocalDate.now().getMonthValue() + "월 "
-                + LocalDate.now().getDayOfMonth() + "일)", 24, Ui.GRAY, true), 4);
+        // 오늘 복약 현황
+        Ui.add(root, Ui.sectionLabel(this, "오늘의 복약  ·  " + todayDate.getMonthValue() + "월 "
+                + todayDate.getDayOfMonth() + "일 (" + WEEK[todayDate.getDayOfWeek().getValue() - 1] + ")"), 0);
+        LinearLayout todayCard = Ui.card(this);
         for (int slot = 0; slot < Prefs.SLOT_COUNT; slot++) {
+            if (slot > 0) Ui.add(todayCard, Ui.divider(this), 12);
             int minute = prefs.slotMinute(slot);
             String label = Messages.slotLabel(minute);
-            String status;
-            int color;
+            TextView badge;
             if (log.isTaken(today, slot)) {
                 LocalDateTime at = LocalDateTime.ofInstant(Instant.ofEpochMilli(log.takenAt(today, slot)),
                         ZoneId.systemDefault());
-                status = "✅ " + label + " — " + Messages.clock(at.getHour(), at.getMinute()) + "에 드심";
-                color = Ui.GREEN;
+                badge = Ui.badge(this, "복용 완료 " + Messages.clock(at.getHour(), at.getMinute()),
+                        Ui.SUCCESS, Ui.SUCCESS_SOFT);
             } else if (minute <= nowMin) {
-                status = "❌ " + label + " — 아직 안 드심";
-                color = Ui.RED;
+                badge = Ui.badge(this, "미복용", Ui.DANGER, Ui.DANGER_SOFT);
             } else {
-                status = "⏰ " + label + " — 알람 예정";
-                color = Ui.INK;
+                badge = Ui.badge(this, "예정", Ui.PRIMARY, Ui.PRIMARY_SOFT);
             }
-            Ui.add(root, Ui.text(this, status, 26, color, true), 2);
-            if (!log.isTaken(today, slot) && !(prefs.isRinging() && today.equals(prefs.ringingDate())
-                    && slot == prefs.ringingSlot())) {
+            Ui.add(todayCard, Ui.row(this, Ui.text(this, label, 22, Ui.INK, true), badge), 8);
+            boolean ringingThis = prefs.isRinging() && today.equals(prefs.ringingDate()) && slot == prefs.ringingSlot();
+            if (!log.isTaken(today, slot) && !ringingThis) {
                 int s = slot;
-                Button early = Ui.button(this, label + " 약 미리 체크", Ui.GRAY, 18);
+                Button early = Ui.outlineButton(this, "이미 복용했어요", Ui.PRIMARY, 17);
                 early.setOnClickListener(v -> new AlertDialog.Builder(this)
-                        .setMessage(label + " 약을 벌써 드셨나요?\n체크하면 이번 알람은 울리지 않아요.")
-                        .setPositiveButton("네, 먹었어요", (d, w) -> {
+                        .setMessage(label + " 약을 이미 드셨나요?\n기록하면 이번 알람은 울리지 않습니다.")
+                        .setPositiveButton("네, 복용했어요", (d, w) -> {
                             Doses.markTakenToday(this, s);
                             render();
                         })
                         .setNegativeButton("아니요", null)
                         .show());
-                Ui.add(root, early, 10);
+                Ui.add(todayCard, early, 12);
             }
         }
-
         LocalDateTime next = LocalDateTime.ofInstant(Instant.ofEpochMilli(AlarmScheduler.nextAlarmMillis(this)),
                 ZoneId.systemDefault());
-        Ui.add(root, Ui.text(this, "다음 알람: " + (next.toLocalDate().equals(LocalDate.now()) ? "오늘 " : "내일 ")
-                + Messages.clock(next.getHour(), next.getMinute()), 22, Ui.BLUE, false), 20);
+        Ui.add(todayCard, Ui.divider(this), 10);
+        Ui.add(todayCard, Ui.text(this, "다음 알람  " + (next.toLocalDate().equals(todayDate) ? "오늘 " : "내일 ")
+                + Messages.clock(next.getHour(), next.getMinute()), 17, Ui.MUTED, false), 0);
+        Ui.add(root, todayCard, 16);
 
+        // 보호자 알림
         List<String> guardians = prefs.guardians();
-        Ui.add(root, Ui.text(this, guardians.isEmpty()
-                ? "⚠️ 보호자 번호가 없어요. 설정에서 등록해 주세요."
-                : "보호자 알림: " + String.join(", ", guardians), 20,
-                guardians.isEmpty() ? Ui.RED : Ui.GRAY, false), 16);
-
-        List<String[]> problems = permissionProblems();
-        if (!problems.isEmpty()) {
-            Ui.add(root, Ui.text(this, "⚠️ 알람이 제대로 울리려면 아래를 눌러 허용해 주세요", 20, Ui.RED, true), 6);
-            for (String[] p : problems) {
-                Button b = Ui.button(this, p[0], Ui.RED, 20);
-                b.setOnClickListener(v -> fixPermission(p[1]));
-                Ui.add(root, b, 8);
-            }
+        Ui.add(root, Ui.sectionLabel(this, "보호자 알림"), 0);
+        LinearLayout gCard = Ui.card(this);
+        if (guardians.isEmpty()) {
+            Ui.add(gCard, Ui.text(this, "등록된 보호자 번호가 없습니다.\n설정에서 번호를 등록해 주세요.", 17, Ui.DANGER, false), 0);
         } else {
-            Ui.add(root, Ui.text(this, "✅ 알람 권한이 모두 켜져 있어요", 20, Ui.GREEN, false), 8);
+            Ui.add(gCard, Ui.text(this, String.join("\n", guardians), 18, Ui.INK, false), 2);
+            Ui.add(gCard, Ui.text(this, "복용·미복용 시 문자로 알려 드립니다.", 15, Ui.MUTED, false), 0);
         }
+        Ui.add(root, gCard, 16);
 
-        Button history = Ui.button(this, "📅 복용 기록 보기", Ui.BLUE, 24);
+        // 권한 점검
+        List<String[]> problems = permissionProblems();
+        Ui.add(root, Ui.sectionLabel(this, "알람 설정 점검"), 0);
+        LinearLayout pCard = Ui.card(this);
+        if (problems.isEmpty()) {
+            Ui.add(pCard, Ui.row(this, Ui.text(this, "알람이 정상적으로 울립니다", 17, Ui.INK, false),
+                    Ui.badge(this, "정상", Ui.SUCCESS, Ui.SUCCESS_SOFT)), 0);
+        } else {
+            Ui.add(pCard, Ui.text(this, "아래 항목을 눌러 허용해 주세요.", 17, Ui.WARN, true), 8);
+            for (String[] p : problems) {
+                Button b = Ui.softButton(this, p[0] + "  ›", Ui.WARN, Ui.WARN_SOFT, 18);
+                b.setOnClickListener(v -> fixPermission(p[1]));
+                Ui.add(pCard, b, 8);
+            }
+        }
+        Ui.add(root, pCard, 20);
+
+        Button history = Ui.button(this, "복약 기록 보기", Ui.PRIMARY, 20);
         history.setOnClickListener(v -> startActivity(new Intent(this, HistoryActivity.class)));
         Ui.add(root, history, 10);
-        Button settings = Ui.button(this, "⚙️ 설정 (시간·보호자)", Ui.GRAY, 24);
+        Button settings = Ui.outlineButton(this, "설정 (사진 · 알람 시간 · 보호자)", Ui.PRIMARY, 18);
         settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
-        Ui.add(root, settings, 10);
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(root);
-        setContentView(scroll);
+        Ui.add(root, settings, 0);
     }
 
-    /** 맨 위 손주 사진. 여러 장이면 5초마다 바뀌고, 누르면 다음 사진. */
+    /** 맨 위 손주 사진. 잘리지 않게 사진 전체를 보여 준다. 여러 장이면 5초마다 바뀌고, 누르면 다음 사진. */
     private void addPhoto(LinearLayout root) {
         handler.removeCallbacks(nextPhoto);
         File[] photos = PhotoStore.list(this);
         if (photos.length == 0) {
-            Button add = Ui.button(this, "📷 손주 사진을 넣어 보세요", Ui.GRAY, 20);
+            Button add = Ui.outlineButton(this, "손주 사진 넣기", Ui.PRIMARY, 18);
             add.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
             Ui.add(root, add, 16);
             photoView = null;
             return;
         }
+        LinearLayout frame = new LinearLayout(this);
+        frame.setGravity(Gravity.CENTER);
+        frame.setBackground(Ui.rounded(this, Ui.SURFACE, Ui.BORDER, 16));
+        int pad = Ui.dp(this, 6);
+        frame.setPadding(pad, pad, pad, pad);
         photoView = new ImageView(this);
-        photoView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.rgb(0xEE, 0xEE, 0xEE));
-        bg.setCornerRadius(Ui.dp(this, 20));
-        photoView.setBackground(bg);
-        photoView.setClipToOutline(true);
+        // FIT_CENTER: 사진을 자르지 않고 틀 안에 전부 보여 준다(남는 곳은 흰 여백).
+        photoView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         photoView.setOnClickListener(v -> {
             handler.removeCallbacks(nextPhoto);
             nextPhoto.run();
         });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, getResources().getDisplayMetrics().heightPixels * 45 / 100);
-        lp.bottomMargin = Ui.dp(this, 16);
-        root.addView(photoView, lp);
+        int screenW = getResources().getDisplayMetrics().widthPixels;
+        int screenH = getResources().getDisplayMetrics().heightPixels;
+        // 4:3 틀(일반 휴대폰 사진 비율), 단 화면 높이의 45%를 넘지 않게
+        int h = Math.min(screenW * 3 / 4, screenH * 45 / 100);
+        frame.addView(photoView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, h));
+        Ui.add(root, frame, 16);
         photoIndex = photoIndex % photos.length;
         showPhoto(photos);
     }
@@ -238,7 +253,7 @@ public class MainActivity extends Activity {
         boolean denied = false;
         for (int g : grantResults) denied |= g != PackageManager.PERMISSION_GRANTED;
         if (denied) {
-            Toast.makeText(this, "거부되었어요. 앱 정보 > 권한에서 직접 허용해 주세요.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "거부되었습니다. 앱 정보 > 권한에서 직접 허용해 주세요.", Toast.LENGTH_LONG).show();
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:" + getPackageName())));
         }

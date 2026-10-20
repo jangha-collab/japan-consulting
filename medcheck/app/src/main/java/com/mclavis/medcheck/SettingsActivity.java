@@ -14,7 +14,6 @@ import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.Toast;
 import java.io.File;
 import java.io.IOException;
@@ -29,15 +28,16 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setTitle("설정");
         render();
     }
 
     private void render() {
         Prefs prefs = new Prefs(this);
-        LinearLayout root = Ui.column(this);
+        LinearLayout root = Ui.screen(this, "설정", null, true);
 
-        Ui.add(root, Ui.text(this, "📷 손주 사진 (홈 화면 맨 위)", 26, Ui.INK, true), 4);
+        // 손주 사진
+        Ui.add(root, Ui.sectionLabel(this, "홈 화면 사진"), 0);
+        LinearLayout photoCard = Ui.card(this);
         File[] photos = PhotoStore.list(this);
         if (photos.length > 0) {
             GridLayout grid = new GridLayout(this);
@@ -46,9 +46,11 @@ public class SettingsActivity extends Activity {
                 ImageView thumb = new ImageView(this);
                 thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
                 thumb.setImageBitmap(PhotoStore.load(photo, 300));
+                thumb.setBackground(Ui.rounded(this, Ui.BG, 0, 10));
+                thumb.setClipToOutline(true);
                 thumb.setOnClickListener(v -> new AlertDialog.Builder(this)
-                        .setMessage("이 사진을 뺄까요?")
-                        .setPositiveButton("빼기", (d, w) -> {
+                        .setMessage("이 사진을 삭제할까요?")
+                        .setPositiveButton("삭제", (d, w) -> {
                             PhotoStore.remove(photo);
                             render();
                         })
@@ -57,40 +59,52 @@ public class SettingsActivity extends Activity {
                 GridLayout.LayoutParams lp = new GridLayout.LayoutParams(
                         GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
                 lp.width = 0;
-                lp.height = Ui.dp(this, 100);
+                lp.height = Ui.dp(this, 96);
                 lp.setMargins(4, 4, 4, 4);
                 grid.addView(thumb, lp);
             }
-            Ui.add(root, grid, 4);
-            Ui.add(root, Ui.text(this, "사진을 누르면 뺄 수 있어요. 여러 장이면 5초마다 바뀌어요.", 16, Ui.GRAY, false), 4);
+            Ui.add(photoCard, grid, 4);
+            Ui.add(photoCard, Ui.text(this, "사진을 누르면 삭제할 수 있습니다. 여러 장이면 5초마다 바뀝니다.",
+                    15, Ui.MUTED, false), 10);
+        } else {
+            Ui.add(photoCard, Ui.text(this, "손주 사진을 넣으면 앱을 열 때 맨 위에 보입니다.", 16, Ui.MUTED, false), 10);
         }
-        Button addPhoto = Ui.button(this, "＋ 사진 고르기 (여러 장 가능)", Ui.GREEN, 22);
+        Button addPhoto = Ui.outlineButton(this, "사진 추가 (여러 장 선택 가능)", Ui.PRIMARY, 18);
         addPhoto.setOnClickListener(v -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType("image/*")
                 .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), RC_PHOTO));
-        Ui.add(root, addPhoto, 20);
+        Ui.add(photoCard, addPhoto, 0);
+        Ui.add(root, photoCard, 16);
 
-        Ui.add(root, Ui.text(this, "⏰ 알람 시간", 26, Ui.INK, true), 4);
+        // 알람 시간
+        Ui.add(root, Ui.sectionLabel(this, "복약 알람 시간"), 0);
+        LinearLayout timeCard = Ui.card(this);
         for (int slot = 0; slot < Prefs.SLOT_COUNT; slot++) {
+            if (slot > 0) Ui.add(timeCard, Ui.divider(this), 8);
             int s = slot;
             int minute = prefs.slotMinute(slot);
-            Button b = Ui.button(this, (slot + 1) + "번째 알람: " + Messages.slotLabel(minute) + "  (바꾸기)",
-                    Ui.BLUE, 22);
-            b.setOnClickListener(v -> new TimePickerDialog(this, (tp, h, m) -> {
+            Button change = Ui.outlineButton(this, "변경", Ui.PRIMARY, 16);
+            change.setMinWidth(Ui.dp(this, 88));
+            change.setOnClickListener(v -> new TimePickerDialog(this, (tp, h, m) -> {
                 prefs.setSlotMinute(s, h * 60 + m);
                 AlarmScheduler.scheduleAll(this);
-                Toast.makeText(this, Messages.slotLabel(h * 60 + m) + "로 바꿨어요", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Messages.slotLabel(h * 60 + m) + "로 변경했습니다", Toast.LENGTH_SHORT).show();
                 render();
             }, minute / 60, minute % 60, false).show());
-            Ui.add(root, b, 8);
+            Ui.add(timeCard, Ui.row(this, Ui.text(this, (slot + 1) + "회차   " + Messages.slotLabel(minute),
+                    21, Ui.INK, true), change), 8);
         }
+        Ui.add(root, timeCard, 16);
 
-        Ui.add(root, Ui.text(this, "📱 보호자 번호 (약 드시면 문자가 가요)", 26, Ui.INK, true), 4);
+        // 보호자
+        Ui.add(root, Ui.sectionLabel(this, "보호자 연락처 (복용 시 문자 발송)"), 0);
+        LinearLayout gCard = Ui.card(this);
         List<String> guardians = prefs.guardians();
         for (String number : guardians) {
-            Button b = Ui.button(this, number + "  ✕ 삭제", Ui.GRAY, 22);
-            b.setOnClickListener(v -> new AlertDialog.Builder(this)
+            Button del = Ui.softButton(this, "삭제", Ui.DANGER, Ui.DANGER_SOFT, 15);
+            del.setMinWidth(Ui.dp(this, 80));
+            del.setOnClickListener(v -> new AlertDialog.Builder(this)
                     .setMessage(number + " 번호를 삭제할까요?")
                     .setPositiveButton("삭제", (d, w) -> {
                         guardians.remove(number);
@@ -99,14 +113,19 @@ public class SettingsActivity extends Activity {
                     })
                     .setNegativeButton("취소", null)
                     .show());
-            Ui.add(root, b, 6);
+            Ui.add(gCard, Ui.row(this, Ui.text(this, number, 20, Ui.INK, false), del), 8);
+            Ui.add(gCard, Ui.divider(this), 8);
         }
         EditText input = new EditText(this);
-        input.setHint("예: 010-1234-5678");
+        input.setHint("휴대폰 번호 (예: 010-1234-5678)");
         input.setInputType(InputType.TYPE_CLASS_PHONE);
-        input.setTextSize(24);
-        Ui.add(root, input, 4);
-        Button add = Ui.button(this, "＋ 보호자 번호 추가", Ui.GREEN, 22);
+        input.setTextSize(20);
+        input.setTextColor(Ui.INK);
+        input.setBackground(Ui.rounded(this, Ui.BG, Ui.BORDER, 12));
+        int ip = Ui.dp(this, 14);
+        input.setPadding(ip, ip, ip, ip);
+        Ui.add(gCard, input, 8);
+        Button add = Ui.button(this, "보호자 번호 추가", Ui.PRIMARY, 18);
         add.setOnClickListener(v -> {
             String n = PhoneNumberUtils.normalizeNumber(input.getText().toString());
             if (n.length() < 8) {
@@ -117,16 +136,20 @@ public class SettingsActivity extends Activity {
             prefs.setGuardians(guardians);
             render();
         });
-        Ui.add(root, add, 20);
+        Ui.add(gCard, add, 0);
+        Ui.add(root, gCard, 16);
 
-        Ui.add(root, Ui.text(this, "🙋 문자에 쓸 호칭", 26, Ui.INK, true), 4);
-        Button name = Ui.button(this, prefs.name() + "  (바꾸기)", Ui.BLUE, 22);
+        // 알림 옵션
+        Ui.add(root, Ui.sectionLabel(this, "알림 옵션"), 0);
+        LinearLayout oCard = Ui.card(this);
+        Button name = Ui.outlineButton(this, "변경", Ui.PRIMARY, 16);
+        name.setMinWidth(Ui.dp(this, 88));
         name.setOnClickListener(v -> {
             EditText e = new EditText(this);
             e.setText(prefs.name());
-            e.setTextSize(24);
+            e.setTextSize(22);
             new AlertDialog.Builder(this)
-                    .setTitle("호칭 (예: 어머니, 엄마)")
+                    .setTitle("문자에 쓸 호칭 (예: 어머니, 엄마)")
                     .setView(e)
                     .setPositiveButton("저장", (d, w) -> {
                         prefs.setName(e.getText().toString());
@@ -135,45 +158,53 @@ public class SettingsActivity extends Activity {
                     .setNegativeButton("취소", null)
                     .show();
         });
-        Ui.add(root, name, 20);
-
-        Ui.add(root, Ui.text(this, "⚠️ 약을 안 드시면 보호자에게 알림", 26, Ui.INK, true), 4);
+        Ui.add(oCard, Ui.row(this, labeled("문자 호칭", prefs.name()), name), 8);
+        Ui.add(oCard, Ui.divider(this), 8);
         int delay = prefs.missedDelayMinutes();
-        Button missed = Ui.button(this, (delay == 0 ? "보내지 않음" : "알람 " + delay + "분 후에도 체크가 없으면") + "  (바꾸기)",
-                Ui.BLUE, 22);
+        Button missed = Ui.outlineButton(this, "변경", Ui.PRIMARY, 16);
+        missed.setMinWidth(Ui.dp(this, 88));
         missed.setOnClickListener(v -> {
             String[] labels = new String[MISSED_CHOICES.length];
             for (int i = 0; i < labels.length; i++) {
-                labels[i] = MISSED_CHOICES[i] == 0 ? "보내지 않음" : MISSED_CHOICES[i] + "분 후";
+                labels[i] = MISSED_CHOICES[i] == 0 ? "보내지 않음" : "알람 " + MISSED_CHOICES[i] + "분 후";
             }
             new AlertDialog.Builder(this)
-                    .setTitle("미복용 알림")
+                    .setTitle("미복용 시 보호자 알림")
                     .setItems(labels, (d, which) -> {
                         prefs.setMissedDelayMinutes(MISSED_CHOICES[which]);
                         render();
                     })
                     .show();
         });
-        Ui.add(root, missed, 20);
+        Ui.add(oCard, Ui.row(this, labeled("미복용 시 보호자 알림",
+                delay == 0 ? "보내지 않음" : "알람 " + delay + "분 후"), missed), 0);
+        Ui.add(root, oCard, 16);
 
-        Ui.add(root, Ui.text(this, "🔔 테스트", 26, Ui.INK, true), 4);
-        Button testAlarm = Ui.button(this, "10초 뒤 테스트 알람 (화면을 꺼 보세요)", Ui.GRAY, 20);
+        // 테스트
+        Ui.add(root, Ui.sectionLabel(this, "동작 확인"), 0);
+        LinearLayout tCard = Ui.card(this);
+        Button testAlarm = Ui.outlineButton(this, "10초 뒤 테스트 알람", Ui.PRIMARY, 18);
         testAlarm.setOnClickListener(v -> {
             AlarmScheduler.ringSoon(this, Prefs.TEST_DATE, 0, 10);
-            Toast.makeText(this, "10초 뒤에 알람이 울려요", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "10초 뒤에 알람이 울립니다. 화면을 꺼 보세요.", Toast.LENGTH_LONG).show();
         });
-        Ui.add(root, testAlarm, 8);
-        Button testSms = Ui.button(this, "보호자에게 테스트 문자 보내기", Ui.GRAY, 20);
+        Ui.add(tCard, testAlarm, 8);
+        Button testSms = Ui.outlineButton(this, "보호자에게 테스트 문자 보내기", Ui.PRIMARY, 18);
         testSms.setOnClickListener(v -> {
             int sent = SmsSender.sendToGuardians(this, Messages.test(prefs.name()));
-            Toast.makeText(this, sent > 0 ? sent + "명에게 보냈어요"
-                    : "보내지 못했어요. 보호자 번호와 문자 권한을 확인해 주세요.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, sent > 0 ? sent + "명에게 보냈습니다"
+                    : "보내지 못했습니다. 보호자 번호와 문자 권한을 확인해 주세요.", Toast.LENGTH_LONG).show();
         });
-        Ui.add(root, testSms, 8);
+        Ui.add(tCard, testSms, 0);
+        Ui.add(root, tCard, 0);
+    }
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(root);
-        setContentView(scroll);
+    private LinearLayout labeled(String label, String value) {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        l.addView(Ui.text(this, label, 15, Ui.MUTED, false));
+        l.addView(Ui.text(this, value, 20, Ui.INK, true));
+        return l;
     }
 
     @Override
@@ -186,7 +217,7 @@ public class SettingsActivity extends Activity {
         } else if (data.getData() != null) {
             uris.add(data.getData());
         }
-        Toast.makeText(this, "사진을 넣고 있어요…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "사진을 넣고 있습니다…", Toast.LENGTH_SHORT).show();
         // 큰 사진을 줄이는 데 시간이 걸리므로 화면을 멈추지 않게 따로 처리한다.
         new Thread(() -> {
             int ok = 0;
@@ -200,7 +231,7 @@ public class SettingsActivity extends Activity {
             }
             int added = ok;
             runOnUiThread(() -> {
-                Toast.makeText(this, added > 0 ? "사진 " + added + "장을 넣었어요" : "사진을 넣지 못했어요",
+                Toast.makeText(this, added > 0 ? "사진 " + added + "장을 넣었습니다" : "사진을 넣지 못했습니다",
                         Toast.LENGTH_SHORT).show();
                 render();
             });

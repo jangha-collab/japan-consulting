@@ -2,7 +2,6 @@ package com.mclavis.medcheck;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -39,6 +38,15 @@ public class AlarmActivity extends Activity {
         load(intent);
     }
 
+    private LinearLayout page() {
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER);
+        root.setBackgroundColor(Ui.BG);
+        Ui.applySystemBars(getWindow(), root, true);
+        return root;
+    }
+
     private void load(Intent intent) {
         Prefs prefs = new Prefs(this);
         date = intent.getStringExtra(AlarmReceiver.EXTRA_DATE);
@@ -53,47 +61,73 @@ public class AlarmActivity extends Activity {
         }
         boolean test = Prefs.TEST_DATE.equals(date);
 
-        LinearLayout root = Ui.column(this);
-        root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.rgb(0xFF, 0xF8, 0xE1));
+        LinearLayout root = page();
+        LinearLayout card = Ui.card(this);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        int pad = Ui.dp(this, 24);
+        card.setPadding(pad, Ui.dp(this, 32), pad, pad);
 
-        TextView pill = Ui.text(this, "💊", 96, Ui.INK, false);
-        pill.setGravity(Gravity.CENTER);
-        Ui.add(root, pill, 8);
-        TextView title = Ui.text(this,
-                test ? "테스트 알람이에요" : Messages.slotLabel(prefs.slotMinute(slot)) + "\n약 드실 시간이에요",
-                36, Ui.INK, true);
+        LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96));
+        logoLp.bottomMargin = Ui.dp(this, 20);
+        card.addView(Ui.logo(this, 96), logoLp);
+
+        TextView label = Ui.badge(this, test ? "테스트 알람" : "복약 알림", Ui.PRIMARY, Ui.PRIMARY_SOFT);
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        badgeLp.bottomMargin = Ui.dp(this, 12);
+        card.addView(label, badgeLp);
+
+        TextView title = Ui.text(this, test ? "알람이 잘 울립니다" : Messages.slotLabel(prefs.slotMinute(slot)) + "\n약 드실 시간입니다",
+                32, Ui.INK, true);
         title.setGravity(Gravity.CENTER);
-        Ui.add(root, title, 12);
-        TextView hint = Ui.text(this, "약을 드신 뒤\n아래 버튼을 눌러 주세요", 26, Ui.GRAY, false);
+        Ui.add(card, title, 12);
+        TextView hint = Ui.text(this, "약을 드신 뒤\n아래 버튼을 눌러 주세요", 22, Ui.MUTED, false);
         hint.setGravity(Gravity.CENTER);
-        Ui.add(root, hint, 32);
+        Ui.add(card, hint, 28);
 
-        Button taken = Ui.button(this, "약 먹었어요", Ui.GREEN, 40);
-        taken.setMinHeight(Ui.dp(this, 160));
+        Button taken = Ui.button(this, "약 먹었어요", Ui.SUCCESS, 34);
+        taken.setMinHeight(Ui.dp(this, 120));
         taken.setOnClickListener(v -> onTaken(test));
-        Ui.add(root, taken, 0);
+        Ui.add(card, taken, 0);
 
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        int m = Ui.dp(this, 20);
+        cardLp.setMargins(m, m, m, m);
+        root.addView(card, cardLp);
         setContentView(root);
+        root.requestApplyInsets();
     }
 
     private void onTaken(boolean test) {
         int sent = Doses.markTaken(this, date, slot);
         String msg;
         if (test) {
-            msg = "테스트 완료!\n알람이 꺼졌어요.";
+            msg = "테스트 완료\n알람이 꺼졌습니다";
         } else if (sent > 0) {
-            msg = "잘하셨어요! 👏\n보호자에게 알렸어요.";
+            msg = "복용이 기록되었습니다\n보호자에게 알렸습니다";
         } else {
-            msg = "잘하셨어요! 👏";
+            msg = "복용이 기록되었습니다";
         }
-        LinearLayout root = Ui.column(this);
-        root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(Color.rgb(0xE8, 0xF5, 0xE9));
-        TextView t = Ui.text(this, msg, 36, Ui.GREEN, true);
+        LinearLayout root = page();
+        LinearLayout card = Ui.card(this);
+        card.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.setBackground(Ui.rounded(this, Ui.SUCCESS_SOFT, 0, 16));
+        int pad = Ui.dp(this, 28);
+        card.setPadding(pad, pad, pad, pad);
+        TextView check = Ui.text(this, "✓", 72, Ui.SUCCESS, true);
+        check.setGravity(Gravity.CENTER);
+        Ui.add(card, check, 4);
+        TextView t = Ui.text(this, msg, 28, Ui.SUCCESS, true);
         t.setGravity(Gravity.CENTER);
-        Ui.add(root, t, 0);
+        Ui.add(card, t, 0);
+        LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        int m = Ui.dp(this, 20);
+        cardLp.setMargins(m, m, m, m);
+        root.addView(card, cardLp);
         setContentView(root);
+        root.requestApplyInsets();
         new Handler(Looper.getMainLooper()).postDelayed(this::finish, 3000);
     }
 }

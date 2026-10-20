@@ -22,7 +22,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
         <activity
             android:name=".MainActivity"
@@ -43,7 +43,7 @@
             android:taskAffinity="com.mclavis.medcheck.alarm"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar.Fullscreen" />
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
 
         <service
             android:name=".AlarmService"
