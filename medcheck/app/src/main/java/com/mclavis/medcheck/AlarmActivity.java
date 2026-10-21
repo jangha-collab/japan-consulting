@@ -114,11 +114,11 @@ public class AlarmActivity extends Activity {
     }
 
     private void onTaken(boolean test) {
-        int sent = Doses.markTaken(this, date, slot);
+        boolean notified = Doses.markTaken(this, date, slot);
         String msg;
         if (test) {
             msg = "테스트 완료\n알람이 꺼졌습니다";
-        } else if (sent > 0) {
+        } else if (notified) {
             msg = "복용이 기록되었습니다\n보호자에게 알렸습니다";
         } else {
             msg = "복용이 기록되었습니다";

@@ -2,6 +2,7 @@ package com.mclavis.medcheck;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import java.security.SecureRandom;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -55,6 +56,22 @@ public final class Prefs {
 
     public void setGuardians(List<String> numbers) {
         sp.edit().putString("guardians", String.join("\n", numbers)).apply();
+    }
+
+    /**
+     * 보호자 ntfy 앱이 구독할 연결 코드(주제 이름). 처음 한 번 무작위로 만들어 저장한다.
+     * 추측할 수 없을 만큼 길게 만들어, 코드를 아는 사람만 알림을 볼 수 있다.
+     */
+    public String pushTopic() {
+        String t = sp.getString("pushTopic", null);
+        if (t != null) return t;
+        String alphabet = "abcdefghjkmnpqrstuvwxyz23456789";
+        SecureRandom r = new SecureRandom();
+        StringBuilder b = new StringBuilder("medcheck-");
+        for (int i = 0; i < 16; i++) b.append(alphabet.charAt(r.nextInt(alphabet.length())));
+        t = b.toString();
+        sp.edit().putString("pushTopic", t).apply();
+        return t;
     }
 
     /** 알람 후 몇 분이 지나도 체크가 없으면 보호자에게 미복용 문자를 보낼지. 0 = 보내지 않음. */

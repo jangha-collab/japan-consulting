@@ -116,11 +116,18 @@ public class MainActivity extends Activity {
         List<String> guardians = prefs.guardians();
         Ui.add(root, Ui.sectionLabel(this, "보호자 알림"), 0);
         LinearLayout gCard = Ui.card(this);
-        if (guardians.isEmpty()) {
-            Ui.add(gCard, Ui.text(this, "등록된 보호자 번호가 없습니다.\n설정에서 번호를 등록해 주세요.", 17, Ui.DANGER, false), 0);
-        } else {
-            Ui.add(gCard, Ui.text(this, String.join("\n", guardians), 18, Ui.INK, false), 2);
-            Ui.add(gCard, Ui.text(this, "복용·미복용 시 문자로 알려 드립니다.", 15, Ui.MUTED, false), 0);
+        Ui.add(gCard, Ui.row(this, Ui.text(this, "보호자 앱 알림", 18, Ui.INK, true),
+                Ui.badge(this, "사용 중", Ui.SUCCESS, Ui.SUCCESS_SOFT)), 2);
+        Ui.add(gCard, Ui.text(this, "연결 코드  " + prefs.pushTopic(), 15, Ui.MUTED, false), 8);
+        Ui.add(gCard, Ui.divider(this), 8);
+        TextView smsBadge = guardians.isEmpty()
+                ? Ui.badge(this, "번호 없음", Ui.MUTED, Ui.BG)
+                : SmsSender.canSend(this)
+                        ? Ui.badge(this, "사용 중", Ui.SUCCESS, Ui.SUCCESS_SOFT)
+                        : Ui.badge(this, "권한 꺼짐", Ui.WARN, Ui.WARN_SOFT);
+        Ui.add(gCard, Ui.row(this, Ui.text(this, "문자 알림 (선택)", 18, Ui.INK, true), smsBadge), 2);
+        if (!guardians.isEmpty()) {
+            Ui.add(gCard, Ui.text(this, String.join(", ", guardians), 15, Ui.MUTED, false), 0);
         }
         Ui.add(root, gCard, 16);
 
@@ -204,7 +211,6 @@ public class MainActivity extends Activity {
     /** [버튼 문구, 종류] 목록. */
     private List<String[]> permissionProblems() {
         List<String[]> r = new ArrayList<>();
-        if (!SmsSender.canSend(this)) r.add(new String[]{"문자 보내기 허용", "sms"});
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             r.add(new String[]{"알림 허용", "notify"});
@@ -224,9 +230,6 @@ public class MainActivity extends Activity {
         Uri pkg = Uri.parse("package:" + getPackageName());
         try {
             switch (kind) {
-                case "sms":
-                    requestPermissions(new String[]{Manifest.permission.SEND_SMS}, RC_PERMS);
-                    break;
                 case "notify":
                     requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, RC_PERMS);
                     break;

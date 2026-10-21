@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- 보호자에게 복용 완료/미복용 문자 -->
+    <!-- 보호자 ntfy 앱으로 푸시 알림 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 보호자에게 복용 완료/미복용 문자(선택) -->
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-feature android:name="android.hardware.telephony" android:required="false" />
     <!-- 정해진 시각 알람 -->

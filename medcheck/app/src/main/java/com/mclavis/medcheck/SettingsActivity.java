@@ -1,29 +1,37 @@
 package com.mclavis.medcheck;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.TimePickerDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Intent;
 import android.net.Uri;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.telephony.PhoneNumberUtils;
 import android.text.InputType;
 import android.util.Log;
+import android.view.Gravity;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 손주 사진, 알람 시각 2개, 보호자 번호, 호칭, 미복용 알림 시간, 테스트. */
+/** 손주 사진, 알람 시각 2개, 보호자 앱 알림(연결 코드)·문자 번호, 호칭, 미복용 알림 시간, 테스트. */
 public class SettingsActivity extends Activity {
     private static final int[] MISSED_CHOICES = {0, 10, 20, 30, 60};
     private static final int RC_PHOTO = 1;
+    private static final int RC_SMS = 2;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -97,9 +105,57 @@ public class SettingsActivity extends Activity {
         }
         Ui.add(root, timeCard, 16);
 
-        // 보호자
-        Ui.add(root, Ui.sectionLabel(this, "보호자 연락처 (복용 시 문자 발송)"), 0);
+        // 보호자 앱 알림 (ntfy 푸시)
+        String topic = prefs.pushTopic();
+        Ui.add(root, Ui.sectionLabel(this, "보호자 앱 알림 (무료 · 권장)"), 0);
+        LinearLayout pCard = Ui.card(this);
+        Ui.add(pCard, Ui.text(this, "보호자 휴대폰에 무료 'ntfy' 앱을 설치하고 아래 연결 코드를 구독하면 "
+                + "복용·미복용 알림을 받습니다. 여러 명이 함께 받을 수 있습니다.", 16, Ui.MUTED, false), 10);
+        TextView code = Ui.text(this, topic, 22, Ui.PRIMARY, true);
+        code.setTypeface(Typeface.MONOSPACE, Typeface.BOLD);
+        code.setGravity(Gravity.CENTER);
+        code.setTextIsSelectable(true);
+        code.setBackground(Ui.rounded(this, Ui.PRIMARY_SOFT, 0, 12));
+        int cp = Ui.dp(this, 14);
+        code.setPadding(cp, cp, cp, cp);
+        Ui.add(pCard, code, 10);
+        Ui.add(pCard, Ui.text(this, "1. 보호자 폰에서 Play 스토어(아이폰은 앱스토어) → 'ntfy' 설치\n"
+                + "2. ntfy 앱의 + 버튼 → 주제 이름에 위 코드 입력 → 구독\n"
+                + "3. 아래 '테스트 알림 보내기'로 확인", 16, Ui.INK, false), 12);
+        Button share = Ui.button(this, "연결 방법 보호자에게 보내기 (카톡 등)", Ui.PRIMARY, 17);
+        share.setOnClickListener(v -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, Messages.connectGuide(prefs.name(), topic)), "연결 방법 보내기")));
+        Ui.add(pCard, share, 8);
+        Button copy = Ui.outlineButton(this, "연결 코드 복사", Ui.PRIMARY, 17);
+        copy.setOnClickListener(v -> {
+            getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("연결 코드", topic));
+            Toast.makeText(this, "연결 코드를 복사했습니다", Toast.LENGTH_SHORT).show();
+        });
+        Ui.add(pCard, copy, 8);
+        Button testPush = Ui.outlineButton(this, "테스트 알림 보내기", Ui.PRIMARY, 17);
+        testPush.setOnClickListener(v -> {
+            Toast.makeText(this, "보내는 중…", Toast.LENGTH_SHORT).show();
+            new Thread(() -> {
+                boolean ok = PushSender.sendBlocking(topic, Messages.titleTest(), Messages.testPush(prefs.name()),
+                        Guardians.PRIORITY_DEFAULT);
+                runOnUiThread(() -> Toast.makeText(this, ok ? "보냈습니다. 보호자 폰의 ntfy 앱을 확인해 주세요."
+                        : "보내지 못했습니다. 인터넷 연결을 확인해 주세요.", Toast.LENGTH_LONG).show());
+            }).start();
+        });
+        Ui.add(pCard, testPush, 0);
+        Ui.add(root, pCard, 16);
+
+        // 문자 알림 (선택)
+        Ui.add(root, Ui.sectionLabel(this, "문자 알림 (선택)"), 0);
         LinearLayout gCard = Ui.card(this);
+        if (!SmsSender.canSend(this)) {
+            Ui.add(gCard, Ui.text(this, "문자 권한이 꺼져 있어 문자는 보내지 않습니다. 보호자 앱 알림은 그대로 갑니다.",
+                    16, Ui.WARN, false), 8);
+            Button allow = Ui.softButton(this, "문자 권한 허용  ›", Ui.WARN, Ui.WARN_SOFT, 17);
+            allow.setOnClickListener(v -> requestPermissions(new String[]{Manifest.permission.SEND_SMS}, RC_SMS));
+            Ui.add(gCard, allow, 12);
+        }
         List<String> guardians = prefs.guardians();
         for (String number : guardians) {
             Button del = Ui.softButton(this, "삭제", Ui.DANGER, Ui.DANGER_SOFT, 15);
@@ -125,7 +181,7 @@ public class SettingsActivity extends Activity {
         int ip = Ui.dp(this, 14);
         input.setPadding(ip, ip, ip, ip);
         Ui.add(gCard, input, 8);
-        Button add = Ui.button(this, "보호자 번호 추가", Ui.PRIMARY, 18);
+        Button add = Ui.outlineButton(this, "문자 받을 번호 추가", Ui.PRIMARY, 17);
         add.setOnClickListener(v -> {
             String n = PhoneNumberUtils.normalizeNumber(input.getText().toString());
             if (n.length() < 8) {
@@ -136,7 +192,14 @@ public class SettingsActivity extends Activity {
             prefs.setGuardians(guardians);
             render();
         });
-        Ui.add(gCard, add, 0);
+        Ui.add(gCard, add, 8);
+        Button testSms = Ui.outlineButton(this, "테스트 문자 보내기", Ui.PRIMARY, 17);
+        testSms.setOnClickListener(v -> {
+            int sent = SmsSender.sendToGuardians(this, Messages.test(prefs.name()));
+            Toast.makeText(this, sent > 0 ? sent + "명에게 보냈습니다"
+                    : "보내지 못했습니다. 번호와 문자 권한을 확인해 주세요.", Toast.LENGTH_LONG).show();
+        });
+        Ui.add(gCard, testSms, 0);
         Ui.add(root, gCard, 16);
 
         // 알림 옵션
@@ -149,7 +212,7 @@ public class SettingsActivity extends Activity {
             e.setText(prefs.name());
             e.setTextSize(22);
             new AlertDialog.Builder(this)
-                    .setTitle("문자에 쓸 호칭 (예: 어머니, 엄마)")
+                    .setTitle("알림에 쓸 호칭 (예: 어머니, 엄마)")
                     .setView(e)
                     .setPositiveButton("저장", (d, w) -> {
                         prefs.setName(e.getText().toString());
@@ -158,7 +221,7 @@ public class SettingsActivity extends Activity {
                     .setNegativeButton("취소", null)
                     .show();
         });
-        Ui.add(oCard, Ui.row(this, labeled("문자 호칭", prefs.name()), name), 8);
+        Ui.add(oCard, Ui.row(this, labeled("알림에 쓸 호칭", prefs.name()), name), 8);
         Ui.add(oCard, Ui.divider(this), 8);
         int delay = prefs.missedDelayMinutes();
         Button missed = Ui.outlineButton(this, "변경", Ui.PRIMARY, 16);
@@ -188,14 +251,7 @@ public class SettingsActivity extends Activity {
             AlarmScheduler.ringSoon(this, Prefs.TEST_DATE, 0, 10);
             Toast.makeText(this, "10초 뒤에 알람이 울립니다. 화면을 꺼 보세요.", Toast.LENGTH_LONG).show();
         });
-        Ui.add(tCard, testAlarm, 8);
-        Button testSms = Ui.outlineButton(this, "보호자에게 테스트 문자 보내기", Ui.PRIMARY, 18);
-        testSms.setOnClickListener(v -> {
-            int sent = SmsSender.sendToGuardians(this, Messages.test(prefs.name()));
-            Toast.makeText(this, sent > 0 ? sent + "명에게 보냈습니다"
-                    : "보내지 못했습니다. 보호자 번호와 문자 권한을 확인해 주세요.", Toast.LENGTH_LONG).show();
-        });
-        Ui.add(tCard, testSms, 0);
+        Ui.add(tCard, testAlarm, 0);
         Ui.add(root, tCard, 0);
     }
 
@@ -205,6 +261,28 @@ public class SettingsActivity extends Activity {
         l.addView(Ui.text(this, label, 15, Ui.MUTED, false));
         l.addView(Ui.text(this, value, 20, Ui.INK, true));
         return l;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != RC_SMS) return;
+        if (!SmsSender.canSend(this)) {
+            // 스토어 밖에서 설치한 앱은 문자 권한이 "제한된 설정"으로 막혀 있어 직접 풀어야 한다.
+            new AlertDialog.Builder(this)
+                    .setTitle("문자 권한이 막혀 있습니다")
+                    .setMessage("휴대폰 보안 설정 때문에 문자 권한이 막혔습니다.\n\n"
+                            + "1. 아래 '앱 정보 열기'\n"
+                            + "2. 오른쪽 위 ⋮ → '제한된 설정 허용'\n"
+                            + "3. 권한 → SMS → 허용\n\n"
+                            + "메뉴가 없다면 문자 없이 보호자 앱 알림만 써도 됩니다.")
+                    .setPositiveButton("앱 정보 열기", (d, w) -> startActivity(
+                            new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.parse("package:" + getPackageName()))))
+                    .setNegativeButton("닫기", null)
+                    .show();
+        }
+        render();
     }
 
     @Override

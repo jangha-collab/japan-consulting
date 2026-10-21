@@ -42,13 +42,15 @@ public class AlarmReceiver extends BroadcastReceiver {
                 String date = intent.getStringExtra(EXTRA_DATE);
                 if (date == null || new DoseLog(context).isTaken(date, slot)) return;
                 Prefs prefs = new Prefs(context);
-                SmsSender.sendToGuardians(context, Messages.missed(prefs.name(), prefs.slotMinute(slot),
-                        intent.getIntExtra(EXTRA_DELAY, prefs.missedDelayMinutes())));
+                Guardians.notify(context, Messages.titleMissed(prefs.name()),
+                        Messages.missed(prefs.name(), prefs.slotMinute(slot),
+                                intent.getIntExtra(EXTRA_DELAY, prefs.missedDelayMinutes())),
+                        Guardians.PRIORITY_URGENT, goAsync());
                 break;
             }
             case ACTION_TAKEN: {
                 String date = intent.getStringExtra(EXTRA_DATE);
-                if (date != null) Doses.markTaken(context, date, slot);
+                if (date != null) Doses.markTaken(context, date, slot, goAsync());
                 break;
             }
             default:
