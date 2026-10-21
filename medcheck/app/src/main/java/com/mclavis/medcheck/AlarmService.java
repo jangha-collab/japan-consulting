@@ -8,17 +8,24 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
+import android.graphics.PixelFormat;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.provider.Settings;
 import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
+import android.view.WindowManager;
 
 /**
  * 알람을 울리는 포그라운드 서비스. "약 먹었어요"를 눌러 Doses.markTaken → stopService 될 때까지
@@ -32,6 +39,9 @@ public class AlarmService extends Service {
 
     private MediaPlayer player;
     private Vibrator vibrator;
+    private static final long REOPEN_MS = 60_000;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private View overlay;
     private String date;
     private int slot = -1;
 
@@ -68,6 +78,8 @@ public class AlarmService extends Service {
             startSound();
             startVibration();
             openAlarmScreen();
+            handler.removeCallbacks(reopen);
+            handler.postDelayed(reopen, REOPEN_MS);
         }
         return START_STICKY;
     }
@@ -118,14 +130,57 @@ public class AlarmService extends Service {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
     }
 
+    /**
+     * 휴대폰을 쓰는 중(잠금 해제)에도 알람 화면을 바로 앞에 띄운다.
+     * 백그라운드에서 화면을 띄우려면 "다른 앱 위에 표시" 권한이 필요하고, 안드로이드 15+ 는 오버레이 창이
+     * 실제로 떠 있어야 허용하므로 1×1 투명 창을 잠깐 붙였다가 뗀다. 권한이 없으면 전체화면 알림이 대신 띄운다.
+     */
     private void openAlarmScreen() {
+        if (Settings.canDrawOverlays(this)) showTinyOverlay();
         try {
             startActivity(alarmScreenIntent());
         } catch (RuntimeException e) {
-            // 백그라운드 화면 띄우기가 막혀도 전체화면 알림이 대신 띄운다.
             Log.w(TAG, "알람 화면 직접 열기 실패", e);
         }
+        handler.removeCallbacks(removeOverlay);
+        handler.postDelayed(removeOverlay, 3000);
     }
+
+    private void showTinyOverlay() {
+        if (overlay != null) return;
+        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(1, 1,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.START;
+        View v = new View(this);
+        try {
+            getSystemService(WindowManager.class).addView(v, lp);
+            overlay = v;
+        } catch (RuntimeException e) {
+            Log.w(TAG, "오버레이 창 추가 실패", e);
+        }
+    }
+
+    private final Runnable removeOverlay = () -> {
+        if (overlay == null) return;
+        try {
+            getSystemService(WindowManager.class).removeView(overlay);
+        } catch (RuntimeException ignored) {
+        }
+        overlay = null;
+    };
+
+    /** 울리는 동안 1분마다, 알람 화면이 앞에 없으면 다시 띄운다(통화 중에는 건너뜀). */
+    private final Runnable reopen = new Runnable() {
+        @Override
+        public void run() {
+            int mode = getSystemService(AudioManager.class).getMode();
+            boolean inCall = mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION;
+            if (!AlarmActivity.visible && !inCall) openAlarmScreen();
+            handler.postDelayed(this, REOPEN_MS);
+        }
+    };
 
     private void startSound() {
         if (player != null) return;
@@ -167,6 +222,9 @@ public class AlarmService extends Service {
 
     @Override
     public void onDestroy() {
+        handler.removeCallbacks(reopen);
+        handler.removeCallbacks(removeOverlay);
+        removeOverlay.run();
         if (player != null) {
             try {
                 player.stop();

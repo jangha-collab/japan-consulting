@@ -14,6 +14,8 @@ import android.widget.TextView;
 
 /** 잠금화면 위에 뜨는 전체화면 알람. 버튼 하나: "약 먹었어요". */
 public class AlarmActivity extends Activity {
+    /** 알람 화면이 지금 앞에 보이는지 — AlarmService 가 1분마다 다시 띄울지 판단할 때 쓴다. */
+    static volatile boolean visible;
     private String date;
     private int slot;
 
@@ -29,6 +31,18 @@ public class AlarmActivity extends Activity {
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         load(getIntent());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        visible = true;
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        visible = false;
     }
 
     @Override

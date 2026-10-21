@@ -213,6 +213,7 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 34 && !getSystemService(NotificationManager.class).canUseFullScreenIntent()) {
             r.add(new String[]{"잠금화면 전체 알람 허용", "fullscreen"});
         }
+        if (!Settings.canDrawOverlays(this)) r.add(new String[]{"알람 화면 바로 띄우기 허용", "overlay"});
         if (!getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName())) {
             r.add(new String[]{"배터리 절약에서 제외", "battery"});
         }
@@ -234,6 +235,9 @@ public class MainActivity extends Activity {
                     break;
                 case "fullscreen":
                     startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg));
+                    break;
+                case "overlay":
+                    startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg));
                     break;
                 case "battery":
                     startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg));
