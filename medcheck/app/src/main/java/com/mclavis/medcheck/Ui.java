@@ -132,17 +132,11 @@ public final class Ui {
         }
     }
 
-    /** 파란 원 안의 흰 알약 로고. */
+    /** 앱 아이콘과 같은 동그란 컬러 로고(파란 원 + 알약 + 초록 체크). */
     public static ImageView logo(Context c, int sizeDp) {
         ImageView iv = new ImageView(c);
-        iv.setImageResource(R.drawable.ic_pill);
-        iv.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        int p = dp(c, sizeDp / 4f);
-        iv.setPadding(p, p, p, p);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(PRIMARY);
-        iv.setBackground(bg);
+        iv.setImageResource(R.drawable.ic_logo);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         return iv;
     }
 

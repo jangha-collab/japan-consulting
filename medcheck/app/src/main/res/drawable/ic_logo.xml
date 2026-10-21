@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 안에서 쓰는 컬러 로고(동그란 아이콘): 홈 상단바, 알람 화면 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:pathData="M0,54 A54,54 0 1 0 108,54 A54,54 0 1 0 0,54 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108"
+                android:startColor="#FF2C74B8"
+                android:endColor="#FF1E5A96" />
+        </aapt:attr>
+    </path>
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="1.25"
+        android:scaleY="1.25">
+        <group
+            android:rotation="-45"
+            android:translateX="50"
+            android:translateY="50">
+            <path
+                android:fillColor="#33000000"
+                android:pathData="M-14,-9.5 H14 A11,11 0 0 1 14,12.5 H-14 A11,11 0 0 1 -14,-9.5 Z" />
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M0,-11 H-14 A11,11 0 0 0 -14,11 H0 Z" />
+            <path
+                android:fillColor="#FFBFD9F2"
+                android:pathData="M0,-11 H14 A11,11 0 0 1 14,11 H0 Z" />
+            <path
+                android:fillColor="#FF8DB4DA"
+                android:pathData="M-0.7,-11 H0.7 V11 H-0.7 Z" />
+            <path
+                android:strokeColor="#99FFFFFF"
+                android:strokeWidth="2.4"
+                android:strokeLineCap="round"
+                android:pathData="M4,-6.5 H14" />
+        </group>
+        <path
+            android:fillColor="#FF22A06B"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3"
+            android:pathData="M57,70 A13,13 0 1 0 83,70 A13,13 0 1 0 57,70 Z" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M63.5,70.5 L68,75 L76.5,65.5" />
+    </group>
+</vector>
