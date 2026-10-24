@@ -252,7 +252,7 @@ public class SettingsActivity extends Activity {
         LinearLayout tCard = Ui.card(this);
         Button testAlarm = Ui.outlineButton(this, "10초 뒤 테스트 알람", Ui.PRIMARY, 18);
         testAlarm.setOnClickListener(v -> {
-            if (prefs.isRinging()) {
+            if (AlarmService.isRinging(this)) {
                 Toast.makeText(this, "지금 알람이 울리는 중입니다. 먼저 약 먹었어요를 눌러 주세요.", Toast.LENGTH_LONG).show();
                 return;
             }

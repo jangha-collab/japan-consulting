@@ -20,11 +20,16 @@ public class BootReceiver extends BroadcastReceiver {
             // 재부팅·업데이트로 지워진 미복용 확인을 남은 시간만큼 다시 예약(이미 지났으면 1분 뒤).
             int delay = prefs.missedDelayMinutes();
             if (delay > 0 && !prefs.missedSent(date, slot)) {
-                long remaining = Schedule.missedRemainingMs(prefs.ringStartedAt(), System.currentTimeMillis(), delay);
+                // 이전 버전에서 울리기 시작한 알람은 시작 시각이 없으므로(0) 처음부터 delay 분을 준다.
+                long started = prefs.ringStartedAt();
+                long remaining = started > 0
+                        ? Schedule.missedRemainingMs(started, System.currentTimeMillis(), delay)
+                        : delay * 60_000L;
                 AlarmScheduler.scheduleMissedCheck(context, date, slot, delay, Math.max(remaining, 60_000L));
             }
         } else {
-            prefs.clearRinging();
+            // 시간대 변경 등(서비스가 아직 울리는 중)에도 상태만 지우지 말고 알람도 멈춘다.
+            Doses.stopAlarm(context);
         }
     }
 }

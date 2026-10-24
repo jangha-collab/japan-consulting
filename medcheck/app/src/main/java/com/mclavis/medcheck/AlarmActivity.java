@@ -20,6 +20,8 @@ public class AlarmActivity extends Activity {
     private int slot;
     /** "복용이 기록되었습니다" 완료 화면을 보여 주는 중인지. */
     private boolean done;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable close = this::finish;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,8 +41,25 @@ public class AlarmActivity extends Activity {
     protected void onResume() {
         super.onResume();
         visible = true;
-        // 알림창 버튼·홈 화면에서 이미 체크해 알람이 꺼졌다면 이 화면도 닫는다.
-        if (!done && !new Prefs(this).isRinging()) finish();
+        closeIfStopped();
+    }
+
+    /** 알림창을 내렸다 올리면 화면이 멈추지 않고 포커스만 바뀌므로 여기서도 확인한다. */
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) closeIfStopped();
+    }
+
+    /** 알림창 버튼·홈 화면에서 이미 체크해 알람이 꺼졌다면 이 화면도 닫는다. */
+    private void closeIfStopped() {
+        if (!done && !isFinishing() && !new Prefs(this).isRinging()) finish();
+    }
+
+    @Override
+    protected void onDestroy() {
+        handler.removeCallbacks(close);
+        super.onDestroy();
     }
 
     @Override
@@ -67,6 +86,9 @@ public class AlarmActivity extends Activity {
 
     private void load(Intent intent) {
         Prefs prefs = new Prefs(this);
+        // 완료 화면 중에 새 알람이 오면(singleTask 재사용) 완료 상태와 닫기 예약을 지운다.
+        done = false;
+        handler.removeCallbacks(close);
         date = intent.getStringExtra(AlarmReceiver.EXTRA_DATE);
         slot = intent.getIntExtra(AlarmReceiver.EXTRA_SLOT, 0);
         if (date == null && prefs.isRinging()) {
@@ -147,6 +169,6 @@ public class AlarmActivity extends Activity {
         root.addView(card, cardLp);
         setContentView(root);
         root.requestApplyInsets();
-        new Handler(Looper.getMainLooper()).postDelayed(this::finish, 3000);
+        handler.postDelayed(close, 3000);
     }
 }

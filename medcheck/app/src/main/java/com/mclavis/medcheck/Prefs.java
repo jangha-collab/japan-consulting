@@ -103,11 +103,12 @@ public final class Prefs {
 
     /** 이 날짜·회차의 미복용 알림을 이미 보냈는지(재부팅 후 재예약 시 중복 방지). */
     public boolean missedSent(String date, int slot) {
-        return sp.getBoolean("missedSent_" + date + "_" + slot, false);
+        return (date + "_" + slot).equals(sp.getString("missedSent", null));
     }
 
+    /** 마지막으로 보낸 것 하나만 기억한다(재예약되는 건 지금 울리는 알람뿐이라 충분하고, 키가 쌓이지 않는다). */
     public void markMissedSent(String date, int slot) {
-        sp.edit().putBoolean("missedSent_" + date + "_" + slot, true).apply();
+        sp.edit().putString("missedSent", date + "_" + slot).apply();
     }
 
     public void clearRinging() {

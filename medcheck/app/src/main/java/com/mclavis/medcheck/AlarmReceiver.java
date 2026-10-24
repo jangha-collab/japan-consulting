@@ -36,7 +36,7 @@ public class AlarmReceiver extends BroadcastReceiver {
                 if (date == null) return;
                 if (Prefs.TEST_DATE.equals(date)) {
                     // 실제 알람이 울리는 중이면 테스트로 덮어쓰지 않는다(덮어쓰면 실제 복용 기록이 안 됨).
-                    if (new Prefs(context).isRinging()) return;
+                    if (AlarmService.isRinging(context)) return;
                 } else if (new DoseLog(context).isTaken(date, slot)) {
                     return;
                 }

@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * 홈 화면 맨 위에 보이는 손주 사진. 고른 사진을 줄여서 앱 전용 폴더에 복사해 두므로,
@@ -71,8 +72,8 @@ public final class PhotoStore {
         File out;
         int seq = 0;
         do {
-            out = new File(dir(context), ms + "-" + String.format(java.util.Locale.ROOT, "%03d", seq++) + ".jpg");
-        } while (out.exists());
+            out = new File(dir(context), ms + "-" + String.format(Locale.ROOT, "%03d", seq++) + ".jpg");
+        } while (!out.createNewFile()); // 확인과 생성을 한 번에(동시에 넣어도 같은 이름을 쓰지 않는다)
         try (OutputStream os = new FileOutputStream(out)) {
             bmp.compress(Bitmap.CompressFormat.JPEG, 88, os);
         } finally {

@@ -37,6 +37,18 @@ public class AlarmService extends Service {
     private static final int NOTIFICATION_ID = 1;
     private static final String ACTION_REPOST = "com.mclavis.medcheck.REPOST";
 
+    /** 이 프로세스에서 알람 서비스가 실제로 울리는 중인지(강제 종료 뒤 남은 울림 표시와 구별). */
+    static volatile boolean running;
+
+    /** 실제로 울리는 중이면 true. 울림 표시만 남아 있고 서비스가 없으면 그 표시를 지운다. */
+    public static boolean isRinging(Context context) {
+        Prefs prefs = new Prefs(context);
+        if (!prefs.isRinging()) return false;
+        if (running) return true;
+        prefs.clearRinging();
+        return false;
+    }
+
     private MediaPlayer player;
     private Vibrator vibrator;
     private static final long REOPEN_MS = 60_000;
@@ -68,6 +80,7 @@ public class AlarmService extends Service {
             return START_NOT_STICKY;
         }
         prefs.setRinging(date, slot);
+        running = true;
         Notification n = buildNotification(prefs);
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
@@ -222,6 +235,7 @@ public class AlarmService extends Service {
 
     @Override
     public void onDestroy() {
+        running = false;
         handler.removeCallbacks(reopen);
         handler.removeCallbacks(removeOverlay);
         removeOverlay.run();
