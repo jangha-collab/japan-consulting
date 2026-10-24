@@ -66,7 +66,13 @@ public final class PhotoStore {
             bmp.recycle();
             bmp = r;
         }
-        File out = new File(dir(context), System.currentTimeMillis() + ".jpg");
+        // 여러 장을 연달아 넣으면 같은 밀리초가 나올 수 있어 번호를 붙여 겹치지 않게 한다(이름순 = 추가순).
+        long ms = System.currentTimeMillis();
+        File out;
+        int seq = 0;
+        do {
+            out = new File(dir(context), ms + "-" + String.format(java.util.Locale.ROOT, "%03d", seq++) + ".jpg");
+        } while (out.exists());
         try (OutputStream os = new FileOutputStream(out)) {
             bmp.compress(Bitmap.CompressFormat.JPEG, 88, os);
         } finally {

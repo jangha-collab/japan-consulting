@@ -40,4 +40,19 @@ public class ScheduleTest {
         assertEquals(1, Schedule.dueSlot(LocalTime.of(12, 0), slots));
         assertEquals(0, Schedule.dueSlot(LocalTime.of(20, 0), slots));
     }
+
+    @Test
+    public void conflicts() {
+        assertEquals(true, Schedule.conflicts(SLOTS, 0, 19 * 60));
+        assertEquals(false, Schedule.conflicts(SLOTS, 0, 11 * 60));
+        assertEquals(false, Schedule.conflicts(SLOTS, 1, 20 * 60));
+    }
+
+    @Test
+    public void missedRemaining() {
+        long start = 1_000_000L;
+        assertEquals(30 * 60_000L, Schedule.missedRemainingMs(start, start, 30));
+        assertEquals(20 * 60_000L, Schedule.missedRemainingMs(start, start + 10 * 60_000L, 30));
+        assertEquals(0L, Schedule.missedRemainingMs(start, start + 40 * 60_000L, 30));
+    }
 }

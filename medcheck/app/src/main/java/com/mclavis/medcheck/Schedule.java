@@ -32,6 +32,19 @@ public final class Schedule {
         return best;
     }
 
+    /** slot 을 minuteOfDay 로 바꾸면 다른 회차와 같은 시각이 되는지(같은 시각 두 알람은 하나가 묻힌다). */
+    public static boolean conflicts(int[] slotMinutes, int slot, int minuteOfDay) {
+        for (int i = 0; i < slotMinutes.length; i++) {
+            if (i != slot && slotMinutes[i] == minuteOfDay) return true;
+        }
+        return false;
+    }
+
+    /** 알람이 startedAtMs 에 울리기 시작했을 때, 미복용 알림까지 남은 시간(ms). 이미 지났으면 0. */
+    public static long missedRemainingMs(long startedAtMs, long nowMs, int delayMinutes) {
+        return Math.max(0, startedAtMs + delayMinutes * 60_000L - nowMs);
+    }
+
     /** 날짜 저장 키 (yyyy-MM-dd). */
     public static String dateKey(LocalDate d) {
         return d.toString();

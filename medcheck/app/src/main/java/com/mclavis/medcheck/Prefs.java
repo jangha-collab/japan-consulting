@@ -89,8 +89,25 @@ public final class Prefs {
 
     // ---- 지금 울리는 중인 알람 (재부팅·화면 복구용) ----
 
+    /** 같은 알람을 다시 띄울 때(알림 재표시·서비스 재시작)는 처음 울린 시각을 유지한다. */
     public void setRinging(String date, int slot) {
-        sp.edit().putString("ringDate", date).putInt("ringSlot", slot).apply();
+        if (date.equals(ringingDate()) && slot == ringingSlot()) return;
+        sp.edit().putString("ringDate", date).putInt("ringSlot", slot)
+                .putLong("ringStartedAt", System.currentTimeMillis()).apply();
+    }
+
+    /** 지금 알람이 처음 울리기 시작한 시각(epoch ms). 모르면 0. */
+    public long ringStartedAt() {
+        return sp.getLong("ringStartedAt", 0);
+    }
+
+    /** 이 날짜·회차의 미복용 알림을 이미 보냈는지(재부팅 후 재예약 시 중복 방지). */
+    public boolean missedSent(String date, int slot) {
+        return sp.getBoolean("missedSent_" + date + "_" + slot, false);
+    }
+
+    public void markMissedSent(String date, int slot) {
+        sp.edit().putBoolean("missedSent_" + date + "_" + slot, true).apply();
     }
 
     public void clearRinging() {

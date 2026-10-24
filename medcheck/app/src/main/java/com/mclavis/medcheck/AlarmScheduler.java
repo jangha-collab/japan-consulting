@@ -40,12 +40,17 @@ public final class AlarmScheduler {
 
     /** 알람 후 delay 분 뒤 미복용 확인. */
     public static void scheduleMissedCheck(Context context, String date, int slot, int delayMinutes) {
+        scheduleMissedCheck(context, date, slot, delayMinutes, delayMinutes * 60_000L);
+    }
+
+    /** delayMinutes 는 문구용(알람 몇 분째), inMs 뒤에 확인한다(재부팅 후 남은 시간만큼 다시 예약할 때). */
+    public static void scheduleMissedCheck(Context context, String date, int slot, int delayMinutes, long inMs) {
         Intent i = new Intent(context, AlarmReceiver.class)
                 .setAction(AlarmReceiver.ACTION_MISSED)
                 .putExtra(AlarmReceiver.EXTRA_DATE, date)
                 .putExtra(AlarmReceiver.EXTRA_SLOT, slot)
                 .putExtra(AlarmReceiver.EXTRA_DELAY, delayMinutes);
-        long at = System.currentTimeMillis() + delayMinutes * 60_000L;
+        long at = System.currentTimeMillis() + inMs;
         setExact(context, at, broadcast(context, RC_MISSED + slot, i));
     }
 

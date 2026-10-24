@@ -18,6 +18,8 @@ public class AlarmActivity extends Activity {
     static volatile boolean visible;
     private String date;
     private int slot;
+    /** "복용이 기록되었습니다" 완료 화면을 보여 주는 중인지. */
+    private boolean done;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +39,8 @@ public class AlarmActivity extends Activity {
     protected void onResume() {
         super.onResume();
         visible = true;
+        // 알림창 버튼·홈 화면에서 이미 체크해 알람이 꺼졌다면 이 화면도 닫는다.
+        if (!done && !new Prefs(this).isRinging()) finish();
     }
 
     @Override
@@ -114,6 +118,7 @@ public class AlarmActivity extends Activity {
     }
 
     private void onTaken(boolean test) {
+        done = true;
         boolean notified = Doses.markTaken(this, date, slot);
         String msg;
         if (test) {

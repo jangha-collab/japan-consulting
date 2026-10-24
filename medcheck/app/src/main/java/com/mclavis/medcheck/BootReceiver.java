@@ -17,6 +17,12 @@ public class BootReceiver extends BroadcastReceiver {
         boolean today = Schedule.dateKey(LocalDate.now()).equals(date);
         if (today && !new DoseLog(context).isTaken(date, slot)) {
             AlarmScheduler.ringSoon(context, date, slot, 5);
+            // 재부팅·업데이트로 지워진 미복용 확인을 남은 시간만큼 다시 예약(이미 지났으면 1분 뒤).
+            int delay = prefs.missedDelayMinutes();
+            if (delay > 0 && !prefs.missedSent(date, slot)) {
+                long remaining = Schedule.missedRemainingMs(prefs.ringStartedAt(), System.currentTimeMillis(), delay);
+                AlarmScheduler.scheduleMissedCheck(context, date, slot, delay, Math.max(remaining, 60_000L));
+            }
         } else {
             prefs.clearRinging();
         }

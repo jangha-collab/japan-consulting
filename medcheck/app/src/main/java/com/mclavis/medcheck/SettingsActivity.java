@@ -95,6 +95,10 @@ public class SettingsActivity extends Activity {
             Button change = Ui.outlineButton(this, "변경", Ui.PRIMARY, 16);
             change.setMinWidth(Ui.dp(this, 88));
             change.setOnClickListener(v -> new TimePickerDialog(this, (tp, h, m) -> {
+                if (Schedule.conflicts(prefs.slotMinutes(), s, h * 60 + m)) {
+                    Toast.makeText(this, "다른 회차와 같은 시간입니다. 다른 시간을 골라 주세요.", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 prefs.setSlotMinute(s, h * 60 + m);
                 AlarmScheduler.scheduleAll(this);
                 Toast.makeText(this, Messages.slotLabel(h * 60 + m) + "로 변경했습니다", Toast.LENGTH_SHORT).show();
@@ -248,6 +252,10 @@ public class SettingsActivity extends Activity {
         LinearLayout tCard = Ui.card(this);
         Button testAlarm = Ui.outlineButton(this, "10초 뒤 테스트 알람", Ui.PRIMARY, 18);
         testAlarm.setOnClickListener(v -> {
+            if (prefs.isRinging()) {
+                Toast.makeText(this, "지금 알람이 울리는 중입니다. 먼저 약 먹었어요를 눌러 주세요.", Toast.LENGTH_LONG).show();
+                return;
+            }
             AlarmScheduler.ringSoon(this, Prefs.TEST_DATE, 0, 10);
             Toast.makeText(this, "10초 뒤에 알람이 울립니다. 화면을 꺼 보세요.", Toast.LENGTH_LONG).show();
         });
@@ -311,6 +319,7 @@ public class SettingsActivity extends Activity {
             runOnUiThread(() -> {
                 Toast.makeText(this, added > 0 ? "사진 " + added + "장을 넣었습니다" : "사진을 넣지 못했습니다",
                         Toast.LENGTH_SHORT).show();
+                if (isFinishing() || isDestroyed()) return;
                 render();
             });
         }).start();

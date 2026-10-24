@@ -34,7 +34,12 @@ public class AlarmReceiver extends BroadcastReceiver {
             case ACTION_RING: {
                 String date = intent.getStringExtra(EXTRA_DATE);
                 if (date == null) return;
-                if (!Prefs.TEST_DATE.equals(date) && new DoseLog(context).isTaken(date, slot)) return;
+                if (Prefs.TEST_DATE.equals(date)) {
+                    // 실제 알람이 울리는 중이면 테스트로 덮어쓰지 않는다(덮어쓰면 실제 복용 기록이 안 됨).
+                    if (new Prefs(context).isRinging()) return;
+                } else if (new DoseLog(context).isTaken(date, slot)) {
+                    return;
+                }
                 AlarmService.start(context, date, slot);
                 break;
             }
@@ -42,6 +47,8 @@ public class AlarmReceiver extends BroadcastReceiver {
                 String date = intent.getStringExtra(EXTRA_DATE);
                 if (date == null || new DoseLog(context).isTaken(date, slot)) return;
                 Prefs prefs = new Prefs(context);
+                if (prefs.missedSent(date, slot)) return;
+                prefs.markMissedSent(date, slot);
                 Guardians.notify(context, Messages.titleMissed(prefs.name()),
                         Messages.missed(prefs.name(), prefs.slotMinute(slot),
                                 intent.getIntExtra(EXTRA_DELAY, prefs.missedDelayMinutes())),
