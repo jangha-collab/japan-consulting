@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 아이콘 앞면: 45° 캡슐(흰색/하늘색) + 오른쪽 아래 초록 체크 배지. 안전 영역(가운데 66dp) 안에 배치 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 원형 아이콘에서도 잘리지 않도록 안전 영역(반지름 33) 안으로 86% 축소 -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.86"
+        android:scaleY="0.86">
+        <group
+            android:rotation="-45"
+            android:translateX="50"
+            android:translateY="50">
+            <!-- 그림자 -->
+            <path
+                android:fillColor="#33000000"
+                android:pathData="M-14,-9.5 H14 A11,11 0 0 1 14,12.5 H-14 A11,11 0 0 1 -14,-9.5 Z" />
+            <!-- 왼쪽 절반(흰색) -->
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M0,-11 H-14 A11,11 0 0 0 -14,11 H0 Z" />
+            <!-- 오른쪽 절반(하늘색) -->
+            <path
+                android:fillColor="#FFBFD9F2"
+                android:pathData="M0,-11 H14 A11,11 0 0 1 14,11 H0 Z" />
+            <!-- 가운데 구분선 -->
+            <path
+                android:fillColor="#FF8DB4DA"
+                android:pathData="M-0.7,-11 H0.7 V11 H-0.7 Z" />
+            <!-- 하이라이트 -->
+            <path
+                android:strokeColor="#99FFFFFF"
+                android:strokeWidth="2.4"
+                android:strokeLineCap="round"
+                android:pathData="M4,-6.5 H14" />
+        </group>
+        <!-- 체크 배지 -->
+        <path
+            android:fillColor="#FF22A06B"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3"
+            android:pathData="M57,70 A13,13 0 1 0 83,70 A13,13 0 1 0 57,70 Z" />
+        <path
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="3.6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M63.5,70.5 L68,75 L76.5,65.5" />
+    </group>
+</vector>

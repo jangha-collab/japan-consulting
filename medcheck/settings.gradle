@@ -1,0 +1,2 @@
+rootProject.name = 'medcheck'
+include ':app'

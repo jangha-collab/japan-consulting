@@ -1,0 +1,17 @@
+// 어머니 약 알림(medcheck) — 케어캠과 별개의 순수 네이티브 안드로이드 앱
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'com.android.tools.build:gradle:8.13.0'
+    }
+}
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
