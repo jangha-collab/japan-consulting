@@ -82,10 +82,21 @@ public class AlarmService extends Service {
         prefs.setRinging(date, slot);
         running = true;
         Notification n = buildNotification(prefs);
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(NOTIFICATION_ID, n);
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(NOTIFICATION_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+            } else {
+                startForeground(NOTIFICATION_ID, n);
+            }
+        } catch (RuntimeException e) {
+            // 다른 앱(넷플릭스 등)이 메모리를 많이 써서 시스템이 이 서비스를 백그라운드에서 다시 시작하면
+            // 안드로이드 12+ 는 포그라운드 시작을 막는다(ForegroundServiceStartNotAllowedException → 앱 종료).
+            // 앱을 죽이지 말고, 포그라운드 시작이 허용되는 알람시계 알람으로 1초 뒤 다시 울린다.
+            Log.w(TAG, "포그라운드 시작 불가 — 알람으로 다시 울림", e);
+            running = false;
+            AlarmScheduler.ringSoon(this, date, slot, 1);
+            stopSelf();
+            return START_NOT_STICKY;
         }
         if (intent == null || !ACTION_REPOST.equals(intent.getAction())) {
             startSound();
@@ -201,8 +212,13 @@ public class AlarmService extends Service {
         // 알람 볼륨이 작게 맞춰져 있어도 잘 들리도록 최소 80%로 올린다.
         int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
         int min = (int) Math.ceil(max * 0.8);
-        if (am.getStreamVolume(AudioManager.STREAM_ALARM) < min) {
-            am.setStreamVolume(AudioManager.STREAM_ALARM, min, 0);
+        try {
+            if (am.getStreamVolume(AudioManager.STREAM_ALARM) < min) {
+                am.setStreamVolume(AudioManager.STREAM_ALARM, min, 0);
+            }
+        } catch (RuntimeException e) {
+            // 방해 금지 모드 등에서 볼륨 변경이 거부될 수 있다 — 지금 볼륨으로 울린다.
+            Log.w(TAG, "알람 볼륨 변경 실패", e);
         }
         Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
         if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
@@ -221,6 +237,24 @@ public class AlarmService extends Service {
             player = mp;
         } catch (Exception e) {
             Log.e(TAG, "알람음 재생 실패", e);
+        }
+        if (player == null && uri != null && !uri.equals(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))) {
+            // 기본 알람음 파일이 없거나 열리지 않으면 알림음으로라도 울린다.
+            try {
+                MediaPlayer mp = new MediaPlayer();
+                mp.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
+                mp.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
+                mp.setLooping(true);
+                mp.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+                mp.prepare();
+                mp.start();
+                player = mp;
+            } catch (Exception e) {
+                Log.e(TAG, "알림음 재생도 실패", e);
+            }
         }
     }
 

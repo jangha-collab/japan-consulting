@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
 
         LinearLayout root = Ui.screen(this, "약 먹었어요", prefs.name() + " 복약 관리", false);
         addPhoto(root);
+        addCrashCard(root);
 
         if (prefs.isRinging()) {
             String date = prefs.ringingDate();
@@ -154,6 +155,28 @@ public class MainActivity extends Activity {
         Button settings = Ui.outlineButton(this, "설정 (사진 · 알람 시간 · 보호자)", Ui.PRIMARY, 18);
         settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         Ui.add(root, settings, 0);
+    }
+
+    /** 지난번에 앱이 갑자기 종료됐다면 오류 내용을 보여 주고 개발자에게 보낼 수 있게 한다. */
+    private void addCrashCard(LinearLayout root) {
+        String crash = CrashLog.read(this);
+        if (crash == null) return;
+        LinearLayout card = Ui.card(this);
+        card.setBackground(Ui.rounded(this, Ui.WARN_SOFT, 0, 16));
+        Ui.add(card, Ui.text(this, "지난번 앱 오류가 기록되었습니다", 18, Ui.WARN, true), 4);
+        Ui.add(card, Ui.text(this, "아래 버튼으로 오류 내용을 보내 주시면 고칠 수 있습니다.", 15, Ui.INK, false), 10);
+        Button send = Ui.button(this, "오류 내용 보내기", Ui.PRIMARY, 17);
+        send.setOnClickListener(v -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND)
+                .setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, crash), "오류 내용 보내기")));
+        Ui.add(card, send, 8);
+        Button clear = Ui.outlineButton(this, "지우기", Ui.MUTED, 16);
+        clear.setOnClickListener(v -> {
+            CrashLog.clear(this);
+            render();
+        });
+        Ui.add(card, clear, 0);
+        Ui.add(root, card, 16);
     }
 
     /** 맨 위 손주 사진. 잘리지 않게 사진 전체를 보여 준다. 여러 장이면 5초마다 바뀌고, 누르면 다음 사진. */

@@ -47,7 +47,8 @@ public final class PushSender {
                 int code = c.getResponseCode();
                 if (code >= 200 && code < 300) return true;
                 Log.w(TAG, "푸시 실패 HTTP " + code);
-            } catch (IOException e) {
+            } catch (IOException | RuntimeException e) {
+                // 백그라운드 스레드에서 잡지 못한 예외는 앱을 종료시키므로 모두 잡는다.
                 Log.w(TAG, "푸시 실패 (시도 " + (attempt + 1) + ")", e);
             } finally {
                 if (c != null) c.disconnect();
