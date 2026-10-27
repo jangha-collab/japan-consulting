@@ -10,7 +10,7 @@
   --ink: #000;
   --grey: #6d6e71;
   --rule: #000;
-  --navy: #1F3A93;
+  --navy: #014099;
   --blue: #2E75B6;
   --band: #a7a9ac;
   --pw: 148mm; --ph: 210mm;
@@ -29,21 +29,20 @@ body { font-family: 'Noto Sans KR', sans-serif; color: var(--ink); font-size: 8.
 @media print { .page { margin: 0; } }
 .hdr { position: absolute; top: 9mm; left: var(--mx); right: var(--mx); height: 8mm; border-bottom: 0.5pt solid var(--rule); }
 .hdr .ct { position: absolute; bottom: 0.6mm; font-size: 9.5pt; font-weight: 400; }
-.hdr .logo { position: absolute; bottom: 0.4mm; }
+.hdr .logo { position: absolute; bottom: 0.8mm; }
 .page.even .hdr .ct { left: 0; } .page.even .hdr .logo { right: 0; }
 .page.odd  .hdr .ct { right: 0; } .page.odd  .hdr .logo { left: 0; }
-.page.even .hdr { right: calc(var(--mx) + 22mm); } .page.even .hdr .logo { right: -22mm; }
-.page.odd  .hdr { left: calc(var(--mx) + 22mm); } .page.odd  .hdr .logo { left: -22mm; }
+.page.even .hdr { right: calc(var(--mx) + 27mm); } .page.even .hdr .logo { right: -27mm; }
+.page.odd  .hdr { left: calc(var(--mx) + 27mm); } .page.odd  .hdr .logo { left: -27mm; }
 .ftr { position: absolute; bottom: 8mm; left: var(--mx); right: var(--mx); border-top: 0.5pt solid var(--rule); padding-top: 0.8mm; font-size: 7.2pt; display: flex; justify-content: space-between; }
 .docid { position: absolute; bottom: 16mm; font-size: 6.8pt; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 0.02em; }
 .page.even .docid { right: 4.5mm; } .page.odd .docid { left: 4.5mm; }
 .body { position: absolute; top: 20mm; bottom: 13mm; left: var(--mx); right: var(--mx); overflow: hidden; }
 .page.even .body { right: calc(var(--mx) + 2mm); } .page.odd .body { left: calc(var(--mx) + 2mm); }
 
-/* 워드마크 로고 */
-.wm { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; letter-spacing: 0.06em; color: var(--navy); line-height: 1; display: inline-flex; align-items: center; gap: 1.2mm; }
-.wm i { display: inline-block; width: 3.4mm; height: 3.4mm; background: linear-gradient(135deg, var(--navy) 0 50%, var(--blue) 50% 100%); clip-path: polygon(0 100%, 50% 0, 100% 100%, 75% 100%, 50% 45%, 25% 100%); }
-.hdr .wm { font-size: 12pt; } .hdr .wm i { width: 4.2mm; height: 4.2mm; }
+/* 회사 로고 (img/logo.png, 가로:세로 ≈ 4.1:1) */
+.wm { display: block; width: auto; }
+.hdr .wm { height: 6mm; }
 
 /* ---------- 본문 블록 ---------- */
 .row { display: grid; grid-template-columns: var(--lab) 1fr; column-gap: var(--gap); }
@@ -125,13 +124,13 @@ svg.ic { width: 6.2mm; height: 6.2mm; display: block; }
 .cover .c-docid { position: absolute; left: 12mm; top: 147mm; font-size: 8pt; }
 .cover .band { position: absolute; top: 160mm; height: 4.2mm; background: var(--band); }
 .cover .c-logo { position: absolute; right: 12mm; bottom: 12mm; }
-.cover .c-logo .wm { font-size: 26pt; } .cover .c-logo .wm i { width: 9mm; height: 9mm; }
+.cover .c-logo .wm { height: 14mm; }
 .cover .c-maker { position: absolute; left: 12mm; bottom: 13mm; font-size: 7.4pt; color: var(--grey); }
 
 /* ---------- 뒤표지 ---------- */
 .back .pd { position: absolute; left: 70mm; top: 12mm; font-size: 8.5pt; }
 .back .b-logo { position: absolute; left: 12mm; top: 24mm; }
-.back .b-logo .wm { font-size: 22pt; } .back .b-logo .wm i { width: 8mm; height: 8mm; }
+.back .b-logo .wm { height: 12mm; }
 .back .disc { position: absolute; left: 12mm; right: 30mm; top: 140mm; font-size: 6.6pt; }
 .back .copy { position: absolute; left: 12mm; top: 152mm; font-size: 6.6pt; }
 .back .band { position: absolute; left: 0; right: 0; top: 166mm; height: 5mm; background: #d1d3d4; }
@@ -532,7 +531,7 @@ const PRODUCT = 'VISTA-M10 • 이동식 무인단속 시스템';
 const EDIT_DATE = '2026-10-16';
 
 const icons = { info:'i-info', note:'i-note', caution:'i-caution', warning:'i-warning', danger:'i-danger', doc:'i-doc', bin:'i-bin' };
-const wm = () => '<span class="wm"><i></i>MCLAVIS</span>';
+const wm = () => '<img class="wm" src="img/logo.png" alt="MCLAVIS 엠클라비스㈜">';
 const pagesEl = document.getElementById('pages');
 let pageNo = 0;
 
