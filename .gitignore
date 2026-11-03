@@ -1,9 +1,0 @@
-node_modules
-dist
-test-results
-playwright-report
-*.local
-*.jks
-*.keystore
-*.jks.b64
-!android/app/debug.keystore
