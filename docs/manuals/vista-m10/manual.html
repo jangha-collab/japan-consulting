@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>사용 설명서 - VISTA-M10 이동식 무인단속 시스템</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+@page { size: 148mm 210mm; margin: 0; }
+:root {
+  --ink: #000;
+  --grey: #6d6e71;
+  --rule: #000;
+  --navy: #014099;
+  --blue: #2E75B6;
+  --band: #a7a9ac;
+  --pw: 148mm; --ph: 210mm;
+  --mx: 12mm;          /* 좌우 여백 */
+  --lab: 34mm;         /* 여백 키워드 칼럼 폭 */
+  --gap: 4mm;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #888; }
+body { font-family: 'Noto Sans KR', sans-serif; color: var(--ink); font-size: 8.2pt; line-height: 1.5; font-weight: 400;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact; word-break: keep-all; }
+@media print { html, body { background: none; } }
+
+/* ---------- 페이지 ---------- */
+.page { width: var(--pw); height: var(--ph); background: #fff; position: relative; overflow: hidden; margin: 0 auto 6mm; page-break-after: always; }
+@media print { .page { margin: 0; } }
+.hdr { position: absolute; top: 9mm; left: var(--mx); right: var(--mx); height: 8mm; border-bottom: 0.5pt solid var(--rule); }
+.hdr .ct { position: absolute; bottom: 0.6mm; font-size: 9.5pt; font-weight: 400; }
+.hdr .logo { position: absolute; bottom: 0.8mm; }
+.page.even .hdr .ct { left: 0; } .page.even .hdr .logo { right: 0; }
+.page.odd  .hdr .ct { right: 0; } .page.odd  .hdr .logo { left: 0; }
+.page.even .hdr { right: calc(var(--mx) + 27mm); } .page.even .hdr .logo { right: -27mm; }
+.page.odd  .hdr { left: calc(var(--mx) + 27mm); } .page.odd  .hdr .logo { left: -27mm; }
+.ftr { position: absolute; bottom: 8mm; left: var(--mx); right: var(--mx); border-top: 0.5pt solid var(--rule); padding-top: 0.8mm; font-size: 7.2pt; display: flex; justify-content: space-between; }
+.docid { position: absolute; bottom: 16mm; font-size: 6.8pt; writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 0.02em; }
+.page.even .docid { right: 4.5mm; } .page.odd .docid { left: 4.5mm; }
+.body { position: absolute; top: 20mm; bottom: 13mm; left: var(--mx); right: var(--mx); overflow: hidden; }
+.page.even .body { right: calc(var(--mx) + 2mm); } .page.odd .body { left: calc(var(--mx) + 2mm); }
+
+/* 회사 로고 (img/logo.png, 가로:세로 ≈ 4.1:1) */
+.wm { display: block; width: auto; }
+.hdr .wm { height: 6mm; }
+
+/* ---------- 본문 블록 ---------- */
+.row { display: grid; grid-template-columns: var(--lab) 1fr; column-gap: var(--gap); }
+.row > .ml { font-size: 7.8pt; line-height: 1.45; padding-top: 0.2mm; padding-right: 1mm; }
+.row > .ml.icon { display: flex; justify-content: flex-end; align-items: flex-start; }
+.row > .bd > *:first-child { margin-top: 0; }
+.row > .bd > *:last-child { margin-bottom: 0; }
+.row + .row { margin-top: 2.2mm; }
+p { margin: 0 0 1.6mm; }
+h1, h2, h3 { font-weight: 400; margin: 0; }
+.row.h1 { margin-top: 0 !important; margin-bottom: 3mm; }
+.row.h1 h1 { font-size: 12.5pt; line-height: 1.3; }
+.row.h2 { margin-top: 6mm !important; margin-bottom: 1.4mm; }
+.row.h2 h2 { font-size: 11pt; line-height: 1.3; }
+.row.h1 + .row.h2 { margin-top: 0 !important; }
+.row.h3 { margin-top: 4mm !important; }
+.row.h3 h3 { font-size: 8.6pt; font-weight: 700; }
+h1 .n { display: inline-block; min-width: 7.5mm; }
+h2 .n { display: inline-block; min-width: 10mm; }
+.row.trow-r + .row.trow-r { margin-top: 0; }
+ul { margin: 0 0 1.6mm; padding-left: 4mm; list-style: none; }
+ul li { position: relative; margin-bottom: 0.5mm; }
+ul li::before { content: ''; position: absolute; left: -3.3mm; top: 0.62em; width: 1.3mm; height: 1.3mm; border-radius: 50%; background: #000; }
+ol { margin: 0 0 1.6mm; padding-left: 5mm; }
+ol li { margin-bottom: 0.7mm; padding-left: 0.5mm; }
+ol li::marker { font-weight: 400; }
+b, strong { font-weight: 700; }
+.ui { font-weight: 700; }                /* 화면의 버튼·글자 */
+.note-t { display: block; }
+.k { white-space: nowrap; }
+
+/* 그림 */
+.fig { border: 0.5pt solid #000; padding: 1.6mm; background: #fff; }
+.fig img { display: block; width: 100%; height: auto; }
+.cap { font-size: 7.2pt; margin-top: 1.2mm; }
+.legend { font-size: 7.2pt; margin: 0.6mm 0 0; padding: 0; list-style: none; }
+.legend li { display: grid; grid-template-columns: 5mm 1fr; margin: 0; }
+.legend li::before { display: none; }
+.wide { margin-left: 0; }
+.row.full { display: block; }
+
+/* 표 */
+table { width: 100%; border-collapse: collapse; font-size: 7.6pt; line-height: 1.45; }
+table.t td, table.t th { border: 0.5pt solid #000; padding: 0.9mm 1.4mm; vertical-align: top; text-align: left; font-weight: 400; }
+table.t th { font-weight: 700; }
+table.t tr.split td { border-top: none; }
+table.d { font-size: 7.6pt; }
+table.d td { padding: 0.55mm 0; vertical-align: top; }
+table.d td:first-child { width: 48%; padding-right: 2mm; }
+table.d td.sub { padding-left: 2.5mm; }
+.dh { border-top: 0.8pt solid #000; border-bottom: 0.5pt solid #000; font-weight: 400; padding: 0.5mm 0; margin-top: 2.5mm; font-size: 7.8pt; }
+.dhint { font-size: 7.6pt; }
+.ph { background: #fff3c4; padding: 0 0.6mm; }
+
+/* 기호 */
+svg.ic { width: 6.2mm; height: 6.2mm; display: block; }
+
+/* 목차 */
+.toc1 { display: grid; grid-template-columns: 6mm 1fr auto; font-size: 7.8pt; margin-top: 2.6mm; }
+.toc2 { display: grid; grid-template-columns: 6mm 8mm 1fr auto; font-size: 7.4pt; }
+.toc1 .t, .toc2 .t { display: flex; overflow: hidden; white-space: nowrap; }
+.toc1 .t::after, .toc2 .t::after { content: '.......................................................................................................................................................................................................................................'; flex: 1; overflow: hidden; letter-spacing: 0.04em; color: #000; margin-left: 0.5mm; }
+.toc1 .p, .toc2 .p { text-align: right; min-width: 5mm; }
+.row.tocline, .row.tocend { display: block; }
+.row.tocline + .row.tocline { margin-top: 0; }
+.tocwrap .row + .row { margin-top: 0; }
+.tocend { margin-top: 10mm; padding-left: 52mm; font-size: 7.4pt; }
+
+/* ---------- 표지 ---------- */
+.cover .c-title { position: absolute; left: 12mm; top: 50mm; font-size: 17pt; font-weight: 400; }
+.cover .c-sub { position: absolute; left: 12mm; top: 61mm; font-size: 7.8pt; }
+.cover .c-prod { position: absolute; left: 12mm; top: 88mm; font-size: 14pt; }
+.cover .c-ver { position: absolute; left: 12mm; top: 97mm; font-size: 7.4pt; }
+.cover .c-img { position: absolute; left: 62mm; top: 72mm; width: 78mm; }
+.cover .c-img .frame { border: 2.2mm solid #222; border-radius: 2.2mm; box-shadow: 0 1.5mm 3mm rgba(0,0,0,0.25); overflow: hidden; }
+.cover .c-img img { display: block; width: 100%; }
+.cover .c-img .stand { width: 16mm; height: 7mm; margin: 0 auto; background: linear-gradient(#444,#222); clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%); }
+.cover .c-docicon { position: absolute; left: 12mm; top: 136mm; }
+.cover .c-docid { position: absolute; left: 12mm; top: 147mm; font-size: 8pt; }
+.cover .band { position: absolute; top: 160mm; height: 4.2mm; background: var(--band); }
+.cover .c-logo { position: absolute; right: 12mm; bottom: 12mm; }
+.cover .c-logo .wm { height: 14mm; }
+.cover .c-maker { position: absolute; left: 12mm; bottom: 13mm; font-size: 7.4pt; color: var(--grey); }
+
+/* ---------- 뒤표지 ---------- */
+.back .pd { position: absolute; left: 70mm; top: 12mm; font-size: 8.5pt; }
+.back .b-logo { position: absolute; left: 12mm; top: 24mm; }
+.back .b-logo .wm { height: 12mm; }
+.back .disc { position: absolute; left: 12mm; right: 30mm; top: 140mm; font-size: 6.6pt; }
+.back .copy { position: absolute; left: 12mm; top: 152mm; font-size: 6.6pt; }
+.back .band { position: absolute; left: 0; right: 0; top: 166mm; height: 5mm; background: #d1d3d4; }
+.back .addr { position: absolute; left: 12mm; top: 177mm; font-size: 6.6pt; line-height: 1.5; }
+.back .web { position: absolute; left: 75mm; top: 196.5mm; font-size: 6.6pt; }
+.back .docid { right: 4.5mm; left: auto; bottom: 60mm; }
+
+#src, #tocsrc { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ======================================================
+     기호(아이콘) 정의
+     ====================================================== -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="4.2" r="2.6"/><path d="M8.5 9h6v10.5h2.2V22H7.3v-2.5h2.2v-8H8.5z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M12 2.2 23 21.5H1z" fill="none" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><path d="M11 9h2l-.35 7h-1.3z"/><circle cx="12" cy="18.4" r="1.1"/></symbol>
+    <symbol id="i-caution" viewBox="0 0 24 24"><path d="M12 1.8 23.2 21.6H.8z" fill="#2E75B6"/><path d="M11 8.6h2l-.35 7.2h-1.3z" fill="#fff"/><circle cx="12" cy="18.3" r="1.15" fill="#fff"/></symbol>
+    <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 1.8 23.2 21.6H.8z" fill="#F5B400"/><path d="M11 8.6h2l-.35 7.2h-1.3z"/><circle cx="12" cy="18.3" r="1.15"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24"><path d="M12 1.8 23.2 21.6H.8z" fill="#D7261E"/><path d="M11 8.6h2l-.35 7.2h-1.3z" fill="#fff"/><circle cx="12" cy="18.3" r="1.15" fill="#fff"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M2 4h9l1 1 1-1h9v16h-9l-1 1-1-1H2z" fill="none" stroke="#000" stroke-width="1.4"/><path d="M12 5v15" stroke="#000" stroke-width="1"/><rect x="16" y="7" width="1.8" height="1.8"/><rect x="16" y="10.2" width="1.8" height="6.5"/></symbol>
+    <symbol id="i-bin" viewBox="0 0 24 24"><g fill="none" stroke="#000" stroke-width="1.3"><path d="M6 6h12l-1.3 14H7.3z"/><path d="M4.5 6h15M9.5 6V4h5v2"/><path d="M3 3l18 18M21 3 3 21"/></g></symbol>
+  </defs>
+</svg>
+
+<!-- ======================================================
+     본문 원고 (자동 조판 전)
+     data-ml : 왼쪽 여백 칼럼의 키워드
+     data-icon : 왼쪽 여백 칼럼의 기호
+     ====================================================== -->
+<div id="src">
+
+<!-- 1 -->
+<h1 data-chap="1">문서 관련</h1>
+<h2>기능</h2>
+<p>본 설명서는 VISTA-M10의 설치 준비, 설치 설정, 운용과 기록 확인에 필요한 정보와 더불어 상태 표시, 문제 해결, 유지 관리 및 작업자 안전에 관한 중요한 정보를 제공합니다. 그러므로 장비를 운용하기 전에 읽고, 제품의 일부처럼 장비 가까이에 두고 항상 참조하십시오.</p>
+<h2>대상 그룹</h2>
+<p>본 사용 설명서는 이동식 무인단속 장비를 설치하고 운용하는 교육받은 담당자를 대상으로 합니다. 설명서의 내용은 해당 담당자가 사용하고 실시해야 합니다.</p>
+<h2>사용된 기호</h2>
+<div data-icon="doc"><b class="note-t">문서 ID</b>표지의 기호는 문서 ID를 나타냅니다. 문서 ID로 최신 판의 설명서를 확인할 수 있습니다.</div>
+<div data-icon="info"><b>정보, 참고, 팁:</b> 이 기호는 성공적인 작업을 위해 도움이 되는 추가 정보 및 팁을 표시합니다.</div>
+<div data-icon="note"><b>참고:</b> 이 기호는 고장, 오작동, 장비 또는 기록의 손상을 방지하기 위한 참고 내용을 표시합니다.</div>
+<div data-icon="caution"><b>주의:</b> 이 기호로 표시된 정보를 무시하면 인적 피해가 발생할 수 있습니다.</div>
+<div data-icon="warning"><b>경고:</b> 이 기호로 표시된 정보를 무시하면 심각한 혹은 치명적인 인적 피해가 발생할 수 있습니다.</div>
+<div data-icon="danger"><b>위험:</b> 이 기호로 표시된 정보를 무시하면 심각한 혹은 치명적인 인적 피해가 발생합니다.</div>
+<div data-ml="•"><b class="note-t">목록</b>앞에 표시된 점은 순서가 지정되지 않은 목록을 표시합니다.</div>
+<div data-ml="1"><b class="note-t">실행 순서</b>앞에 표시된 숫자는 일련의 실행 단계를 표시합니다.</div>
+<div data-icon="bin"><b class="note-t">폐기</b>이 기호는 폐기에 관한 특별 지침을 표시합니다.</div>
+<div data-ml="굵은 글자"><p>화면에 표시되는 버튼과 글자는 <span class="ui">굵은 글자</span>로 표시합니다. 예: 주 버튼 <span class="ui">운용 시작</span>을 누르십시오.</p></div>
+
+<!-- 2 -->
+<h1 data-chap="2">안전 관련</h1>
+<h2>자격 있는 인력</h2>
+<p>이 문서에 기재된 모든 취급 내용은 교육받고, 운용 기관으로부터 권한을 부여받은 담당자만이 시행해야 합니다.</p>
+<p>도로 위 또는 도로 가장자리에서 작업할 경우 항상 안전 조끼 등 필요한 개인 보호장비를 착용하고, 교통 안전 표지를 설치해야 합니다.</p>
+<h2>규정에 따른 사용</h2>
+<p>VISTA-M10은 카메라와 레이더로 다가오는 차량의 속도를 측정하고, 제한속도를 넘은 차량의 사진과 번호판을 기록하는 이동식 무인단속 시스템입니다.</p>
+<p>적용 범위에 관한 자세한 내용은 "<i>제품 설명</i>" 장에서 확인할 수 있습니다.</p>
+<p>장비의 작동 안전과 기록의 신뢰성은 사용 설명서에 명시된 내용대로 규정에 따라 사용한 경우에만 보장됩니다.</p>
+<h2>오작동에 관한 경고</h2>
+<p>적절하지 않거나 규정에 따르지 않은 사용을 한 경우, 예를 들어 차선이나 융합 보정을 잘못 설정한 경우, 차량의 차로와 속도가 잘못 기록될 수 있습니다. 이는 잘못된 단속으로 이어질 수 있습니다.</p>
+<h2>일반 안전수칙</h2>
+<p>장비는 기술적으로 완벽하고 안전한 상태에서만 운용되어야 합니다. 운용자는 고장이 없는 운용에 책임이 있습니다.</p>
+<p>운용자는 본 사용 설명서의 안전수칙과 해당 국가의 도로 작업 안전 규정 및 사고 예방 규정을 준수해야 합니다.</p>
+<p>안전상 및 보증상의 이유로, 사용 설명서에 기술된 내용 이외의 조작은 제조사가 권한을 부여한 직원만이 수행해야 합니다. 자체 개조나 변경은 명시적으로 금지되어 있습니다. 반드시 제조사가 지정한 부속품만을 사용해야 합니다.</p>
+<p>장비에 부착된 안전 레이블과 안전수칙을 준수해야 합니다.</p>
+<h2>시각과 기록</h2>
+<div data-icon="caution"><b class="note-t">주의:</b>기록의 시각은 증거 자료가 됩니다. 장비를 켠 뒤 날짜와 시간이 맞는지 반드시 확인하십시오. 설정 방법은 "<i>시스템</i>" 장에서 확인할 수 있습니다.</div>
+
+<!-- 3 -->
+<h1 data-chap="3">제품 설명</h1>
+<h2>구성</h2>
+<div data-ml="시스템 구성"><p>VISTA-M10은 다음 요소로 구성됩니다:</p>
+<ul><li>카메라(줌 렌즈 포함): 단속 차로를 촬영하고 번호판을 기록합니다</li>
+<li>레이더: 차량의 위치와 속도를 측정합니다</li>
+<li>AI 처리부: 차량 검지, 번호판 인식(OCR), 차선 검지를 수행합니다</li>
+<li>터치 화면: 설치, 운용, 기록 확인을 위한 조작 화면입니다</li>
+<li>냉각 팬 2개</li></ul></div>
+<div data-ml="본 사용 설명서의 적용 범위"><p>본 사용 설명서는 다음 버전에 적용됩니다:</p><ul><li>소프트웨어 버전 1.9.23</li></ul></div>
+<div data-icon="info"><b class="note-t">정보:</b>소프트웨어 버전은 <span class="ui">시스템</span> 화면 오른쪽 위에서 확인할 수 있습니다.</div>
+<h2>작동 방식</h2>
+<div data-ml="적용 분야"><p>도로 가장자리에 세워 다가오는 차량의 과속을 단속합니다. 장소를 옮겨 가며 사용할 수 있으며, 장소가 바뀌면 설치 설정을 다시 합니다.</p></div>
+<div data-ml="작동 원리"><p>카메라와 레이더가 같은 차량을 같은 위치로 보도록 맞춘 뒤(융합 보정), 레이더로 측정한 속도와 카메라로 확인한 차로를 결합합니다. 단속차로에서 제한속도를 넘은 차량은 사진, 속도, 번호판과 함께 위반 기록으로 저장됩니다.</p>
+<p>구간 속도와 레이더 속도가 크게 다른 기록에는 <span class="ui">확인 필요</span>가 표시됩니다.</p></div>
+<div data-ml="기록 보관"><p>기록은 30일 동안 보관됩니다. 저장 공간이 부족해지면 가장 오래된 기록부터 자동으로 정리됩니다.</p></div>
+<h2>조작</h2>
+<div data-ml="터치 화면"><p>모든 설정과 운용은 장비의 터치 화면에서 합니다. 화면 구성과 기본 조작은 "<i>화면 구성과 기본 조작</i>" 장에서 확인할 수 있습니다.</p></div>
+<div data-ml="외부 모니터"><p>HDMI로 모니터를 연결하면 화면이 모니터로 옮겨 가며 마우스로 조작합니다.</p></div>
+<div data-ml="표시 언어"><p>한국어와 English를 사용할 수 있습니다. 中文과 日本語는 추후 지원 예정입니다.</p></div>
+<h2>포장, 운반, 보관</h2>
+<div data-ml="운반"><p>운반 시 포장에 표시된 지침에 따라야 합니다. 이를 지키지 않으면 장비가 손상될 수 있습니다. 운반 전에는 반드시 운용을 종료하십시오.</p></div>
+<div data-ml="수령 시 검사"><p>수령 즉시 공급 내역이 완전한지 확인하고, 운반 중 손상이 있는지 검사해야 합니다. 확인된 운반 손상이나 숨겨진 결함은 그에 맞게 처리해야 합니다.</p></div>
+<div data-ml="보관"><p>장비는 설치 전까지 포장된 상태로 보관하십시오. 보관 장소는 건조하고 먼지가 없으며 직사광선과 진동이 없는 곳이어야 합니다.</p></div>
+
+<!-- 4 -->
+<h1 data-chap="4">화면 구성과 기본 조작</h1>
+<h2>운용 화면</h2>
+<p>장비를 켜면 운용 화면이 나타납니다. 모든 기능은 오른쪽 메뉴에서 시작합니다.</p>
+<div class="figblock"><div class="fig"><img src="img/im-000.jpg"></div>
+<div class="cap">그림 1: 운용 화면</div>
+<ol class="legend"><li><span>1</span>로고</li><li><span>2</span>장비 상태</li><li><span>3</span>최근 단속</li><li><span>4</span>DEMO</li><li><span>5</span>라이트·다크</li><li><span>6</span>운용 상태</li><li><span>7</span>메뉴</li><li><span>8</span>운용 정보</li><li><span>9</span>주 버튼</li></ol></div>
+<div data-ml="1 로고"><p>누르면 언제든 운용 화면으로 돌아옵니다.</p></div>
+<div data-ml="2 장비 상태"><p>카메라·레이더·AI·시스템 상태를 표시합니다. 초록은 정상이며, 문제가 있으면 오류·경고 개수로 바뀝니다. 장비를 켠 직후 응답을 기다리는 동안은 회색 <span class="ui">확인 중</span>으로 표시됩니다. 자세한 상태는 <span class="ui">시스템</span> 화면에서 확인합니다.</p></div>
+<div data-ml="3 최근 단속"><p>마지막으로 기록된 차량의 속도와 번호판을 표시합니다. 누르면 운용 정보가 열립니다. 모든 기록은 <span class="ui">위반 기록</span>에서 확인합니다.</p></div>
+<div data-ml="4 DEMO"><p>설치 안내 영상과 체험 시연을 엽니다. 체험 시연 중에는 이 자리에 <span class="ui">체험 시연</span>이 표시되며, 누르면 시연을 끝냅니다.</p></div>
+<div data-ml="5 라이트·다크"><p>해(밝은 화면)와 달(어두운 화면) 중 원하는 쪽을 누릅니다. 현재 모드는 파란색으로 채워져 표시됩니다.</p></div>
+<div data-ml="6 운용 상태"><p><span class="ui">설정 필요</span>, <span class="ui">준비 완료</span>, <span class="ui">운용 중</span>, <span class="ui">점검 필요</span> 등 현재 상태를 표시합니다.</p></div>
+<div data-ml="7 메뉴"><p>운용 · 위반 기록 · 설치 · 시스템. 선택한 메뉴는 파란색으로 표시됩니다.</p></div>
+<div data-ml="8 운용 정보"><p>단속 조건, 최근 단속, 이번 운용의 기록 수와 자동 화질 상태를 화면 위에 표시합니다. 영상을 누르면 닫힙니다.</p></div>
+<div data-ml="9 주 버튼"><p>지금 할 일을 표시합니다. <span class="ui">설정 계속</span>, <span class="ui">운용 시작</span>, <span class="ui">운용 종료</span>로 바뀝니다.</p></div>
+<h2>터치 조작</h2>
+<div data-ml="누르기"><p>버튼은 손가락으로 가볍게 한 번 누릅니다. 손을 떼는 순간 '삑' 소리가 나고 동작합니다.</p></div>
+<div data-ml="취소"><p>누른 채 손가락을 버튼 밖으로 옮기면 취소됩니다. 이때는 소리가 나지 않습니다.</p></div>
+<div data-ml="목록 넘기기"><p>목록은 손가락으로 위아래로 밀어 넘깁니다.</p></div>
+<div data-ml="숫자 입력"><p>숫자는 값을 누르면 나타나는 숫자 패드로 입력합니다.</p></div>
+<div data-icon="info"><b class="note-t">참고:</b>모니터를 HDMI로 연결하면 화면이 모니터로 옮겨 가고 터치 화면에는 안내가 표시됩니다. 이때는 마우스로 조작합니다.</div>
+<h2>화면 일시 정지</h2>
+<div data-ml="발열 방지"><p>운용하지 않을 때 5분 동안 화면을 누르지 않으면 카메라 발열을 줄이기 위해 카메라 영상이 멈춥니다. 마지막 화면이 어둡게 남고 <span class="ui">화면을 눌러 다시 보기</span>가 표시됩니다. 화면 어디든 누르면 1초 안에 다시 켜집니다.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-002.jpg"></div><div class="cap">그림 2: 5분 동안 조작이 없어 멈춘 영상</div></div>
+<div data-ml="다시 켜기"><ul><li>멈춘 영상 위를 처음 누르면 영상만 다시 켜집니다. 그 뒤에 원하는 조작을 하십시오.</li>
+<li><span class="ui">② 자동 세팅</span>이나 차선 사진 촬영처럼 영상이 필요한 버튼을 누르면 영상을 먼저 켠 뒤 그 동작을 합니다.</li>
+<li>운용 중과 융합 보정 중에는 멈추지 않습니다. 레이더와 다른 장치는 멈춘 동안에도 그대로 동작합니다.</li></ul></div>
+
+<!-- 5 -->
+<h1 data-chap="5">설치 설정</h1>
+<h2>설치 단계</h2>
+<p>장비를 새 장소에 세웠다면 세 단계를 차례로 마칩니다. 마치면 바로 운용할 수 있습니다.</p>
+<div class="figblock"><div class="fig"><img src="img/im-003.jpg"></div><div class="cap">그림 3: 설치 단계</div>
+<ol class="legend"><li><span>1</span>카메라 - 줌·자동 세팅</li><li><span>2</span>설치 설정 - 차로·제한속도·차선</li><li><span>3</span>융합 보정 - 통과 차량으로 자동</li></ol></div>
+<h2>설치 시작</h2>
+<div data-ml="설정 계속"><p>설치가 끝나지 않았으면 왼쪽 위에 <span class="ui">설정 필요</span>가 표시됩니다. 주 버튼 <span class="ui">설정 계속</span>을 누르십시오.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-004.jpg"></div><div class="cap">그림 4: 설치 시작 창</div></div>
+<div data-ml="이어서 하기"><p>같은 장소에서 남은 단계부터 계속합니다.</p></div>
+<div data-ml="처음부터 하기"><p>장소가 바뀌었을 때 첫 단계부터 다시 합니다. 카메라 값과 위반 기록은 그대로 유지됩니다.</p></div>
+<div data-icon="info"><b class="note-t">참고:</b>메뉴의 <span class="ui">설치</span>를 눌러도 설치 화면이 열립니다. 위쪽의 단계 탭(카메라 · 설치 설정 · 융합 보정)을 눌러 단계 사이를 오갈 수 있고, <span class="ui">도움말</span>을 누르면 그 단계의 안내 영상이 재생됩니다. <span class="ui">이전</span>과 <span class="ui">다음</span> 버튼은 모든 단계에서 오른쪽 아래 같은 자리에 있습니다.</div>
+
+<h2>1단계 - 카메라</h2>
+<p>왼쪽 영상을 보면서 단속할 차로가 화면에 모두 들어오게 맞춥니다.</p>
+<div class="figblock"><div class="fig"><img src="img/im-005.jpg"></div><div class="cap">그림 5: 카메라 단계 (영상이 너무 밝을 때 아래에 안내가 표시됩니다)</div></div>
+<div data-ml="카메라 조정"><p>다음과 같이 실시하십시오:</p>
+<ol><li><span class="ui">① 줌</span>의 <span class="ui">−</span>와 <span class="ui">+</span>를 눌러 단속 차로가 모두 보이게 합니다. 아래 막대가 현재 줌 단계(1~10)를 표시합니다. 가운데 단계 칸을 누르면 숫자 패드로 원하는 단계를 바로 입력할 수 있습니다.</li>
+<li><span class="ui">② 자동 세팅</span>을 누릅니다. 장비가 화질과 초점을 차례로 맞추며, 진행 중에는 화질·초점 칸에 진행률(%)이 표시됩니다. 끝나면 두 칸에 결과(완료, 기준 미달, 빛 부족 등)가 표시됩니다.</li>
+<li><span class="ui">다음</span>을 누릅니다.</li></ol></div>
+<div data-ml="밝기 안내"><p>영상 아래에 <span class="ui">너무 밝습니다</span> 또는 <span class="ui">너무 어둡습니다</span> 안내가 표시되면 <span class="ui">② 자동 세팅</span>을 누르십시오.</p></div>
+<div data-ml="기본값"><p>실내에서 맞춘 값으로 야외에 나왔을 때처럼 처음부터 다시 맞추려면 제목 옆 <span class="ui">기본값</span>을 누릅니다. 줌 1단계, 노출 100 µs, 게인 2000으로 돌아가며, 실행 전에 한 번 더 확인합니다.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-006.jpg"></div><div class="cap">그림 6: 줌 단계 칸을 눌러 숫자로 입력</div></div>
+<div data-ml="수동 조정"><p>값을 직접 바꾸려면 <span class="ui">수동 조정</span>을 누릅니다. 바꾼 값은 바로 적용되고 저장됩니다.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-007.jpg"></div><div class="cap">그림 7: 수동 조정 - 노출 · 게인 · 조리개 · 줌 · 초점</div></div>
+<div data-ml="노출 입력 단위"><p>노출은 100 µs 단위로 적용됩니다. 그 사이 값(예: 9845)을 넣으면 가장 가까운 100 µs(9,800)로 맞춰 적용되며, 숫자 패드가 입력하는 동안 미리 표시합니다. 100~50000 µs를 벗어난 값은 입력되지 않습니다.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-008.jpg"></div><div class="cap">그림 8: 노출 9845 입력 - 9,800 µs로 맞춰 적용</div></div>
+<div data-icon="note"><b class="note-t">참고:</b>융합 보정을 마친 뒤 줌을 바꾸면 자동 세팅, 차선, 융합 보정을 다시 해야 합니다. 줌을 바꾸기 전에 화면이 한 번 더 확인합니다.</div>
+
+<h2>2단계 - 설치 설정</h2>
+<p>도로와 단속 조건을 입력합니다. 왼쪽 그림이 입력한 내용대로 바뀌므로 맞는지 눈으로 확인하십시오.</p>
+<div class="figblock"><div class="fig"><img src="img/im-009.jpg"></div><div class="cap">그림 9: 설치 설정 단계</div></div>
+<div data-ml="카메라 위치"><p>장비가 도로의 왼쪽에 있는지 오른쪽에 있는지 선택합니다.</p></div>
+<div data-ml="차량 진행 방향"><p><span class="ui">다가옴</span> 또는 <span class="ui">멀어짐</span>을 선택합니다. 현재는 다가오는 차량만 단속할 수 있습니다.</p></div>
+<div data-ml="전체 차로 수"><p><span class="ui">−</span> <span class="ui">+</span>로 도로의 차로 수를 정합니다.</p></div>
+<div data-ml="단속차로"><p>단속할 차로를 누릅니다. 여러 개를 선택할 수 있습니다.</p></div>
+<div data-ml="제한속도"><p>목록 맨 위 <span class="ui">직접 입력</span>으로 숫자를 넣거나 목록에서 선택합니다. 왼쪽 그림의 속도 표지를 눌러도 됩니다.</p></div>
+<div data-icon="info"><b class="note-t">정보:</b>제한속도에 0을 입력하면 속도와 관계없이 지나가는 모든 차량을 기록합니다.</div>
+<div data-ml="차선"><p><span class="ui">차선 그리기</span>를 눌러 차로 경계를 정합니다. 아래 순서를 따르십시오.</p></div>
+
+<h3>차선 그리기</h3>
+<div data-ml="차선 그리기 단계"><ol><li><span class="ui">자동 검출</span>을 누릅니다. 사진에서 찾은 경계가 초록 선으로 표시됩니다.</li>
+<li>빠진 경계가 있으면 사진에서 그 경계의 양 끝을 차례로 누릅니다. 사진 위 안내와 오른쪽 목록이 몇 개 더 필요한지 알려줍니다.</li>
+<li>선을 누르면 노란색으로 선택됩니다. 끝점을 끌거나 가운데 손잡이를 끌어 선 전체를 옮기고, 화살표로 미세 조정합니다. 잘못 그렸으면 <span class="ui">되돌리기</span>나 <span class="ui">삭제</span>를 누릅니다.</li>
+<li>사진이 흐리거나 차선이 잘 보이지 않으면 <span class="ui">다시 촬영</span>을 누릅니다.</li>
+<li>모든 선이 사진 속 차선 위에 겹치는지 확인하고 <span class="ui">적용</span>을 누릅니다.</li></ol></div>
+<div class="figblock"><div class="fig"><img src="img/im-010.jpg"></div><div class="cap">그림 10: 자동 검출 직후 - 경계 2개를 찾았고 1개가 더 필요합니다</div></div>
+<div class="figblock"><div class="fig"><img src="img/im-011.jpg"></div><div class="cap">그림 11: 빠진 왼쪽 가장자리를 그려 세 선이 모두 차선과 겹친 상태 - 적용할 수 있습니다</div></div>
+<div class="figblock"><div class="fig"><img src="img/im-012.jpg"></div><div class="cap">그림 12: 선택한 경계(노란색) - 끝점이나 가운데 손잡이를 끌어 맞춥니다</div></div>
+<div data-icon="note"><b class="note-t">참고 - 잘 맞춘 차선:</b>초록 선이 도로에 칠해진 차선(실선·점선) 위에 정확히 겹쳐야 합니다. 차선 사이 번호(1차로, 2차로)가 실제 차로와 같은지도 확인하십시오.</div>
+<div data-ml="저장하고 다음"><p>모든 항목을 채우고 <span class="ui">저장하고 다음</span>(또는 <span class="ui">다음</span>)을 누릅니다. 이번 설정에서 차선을 아직 확인하지 않았다면 차선 줄에 <span class="ui">확인 필요</span>가 표시되고, <span class="ui">다음</span>을 누르면 차선 확인 창이 먼저 열립니다.</p>
+<p>선이 사진 속 차선과 겹치는지 보고 <span class="ui">확인하고 다음</span>을 누릅니다. 틀렸으면 그 창에서 바로 수정합니다.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-013.jpg"></div><div class="cap">그림 13: 차선 확인 - 그려 둔 차선을 사진 위에서 확인한 뒤 다음으로</div></div>
+
+<h2>3단계 - 융합 보정</h2>
+<p>카메라와 레이더가 같은 차량을 같은 위치로 보도록 맞추는 단계입니다. 도로에 차량이 지나가기만 하면 자동으로 진행됩니다.</p>
+<div class="figblock"><div class="fig"><img src="img/im-014.jpg"></div><div class="cap">그림 14: 융합 보정 단계</div></div>
+<div data-ml="보정 절차"><ol><li>설치 설정에서 <span class="ui">다음</span>을 누르면 보정이 바로 시작됩니다. 시작 전 화면이면 <span class="ui">보정 시작</span>을 누릅니다.</li>
+<li>차량이 지나가는 동안 기다립니다. 오른쪽 목록이 네 단계(레이더 방향 → 차로 학습 → 기준점 4곳 → 검증)를 차례로 표시합니다.</li>
+<li>검증을 통과하면 보정이 자동으로 적용됩니다. <span class="ui">설정 마치기</span>를 누르면 운용 화면으로 돌아갑니다.</li></ol></div>
+<div data-ml="기준점 4곳"><p>기준점 4곳 단계에서는 차량이 지날 때마다 그 차량의 결과가 사진 위에 한 줄로 잠깐 표시됩니다(예: ✓ ② 1차로 +1, 차량 간격 좁음, 촬영 실패).</p>
+<p>아래 카드 네 개는 기준점마다 모은 수와 거리를 표시하며, 한 대가 늘면 그 카드의 테두리와 숫자가 노란색으로 잠깐 강조됩니다.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-015.jpg"></div><div class="cap">그림 15: 기준점 4곳 - 차량마다 한 줄 결과와 기준점별 수집 수</div></div>
+<div data-icon="info"><b class="note-t">참고:</b>차량이 적은 시간에는 오래 걸릴 수 있습니다. 실패하면 이유가 표시되며 <span class="ui">다시 보정</span>으로 처음부터 할 수 있습니다. 새 결과가 나오기 전까지는 이전 보정이 그대로 사용됩니다.</div>
+
+<!-- 6 -->
+<h1 data-chap="6">운용</h1>
+<p>설치를 마치면 상태가 <span class="ui">준비 완료</span>로 바뀝니다. 이제 단속을 시작할 수 있습니다.</p>
+<h2>운용 시작</h2>
+<div data-ml="운용 단계"><p>다음과 같이 실시하십시오:</p><ol><li>주 버튼 <span class="ui">운용 시작</span>을 누릅니다.</li>
+<li>확인 창에서 제한속도, 단속차로, 보정 상태를 확인하고 <span class="ui">운용 시작</span>을 누릅니다.</li>
+<li>왼쪽 위 상태가 <span class="ui">운용 중</span>으로 바뀌면 단속이 시작된 것입니다.</li></ol></div>
+<div class="figblock"><div class="fig"><img src="img/im-016.jpg"></div><div class="cap">그림 16: 운용 시작 확인 창</div></div>
+<div class="figblock"><div class="fig"><img src="img/im-017.jpg"></div><div class="cap">그림 17: 운용 중</div></div>
+<h2>운용 정보</h2>
+<div data-ml="운용 정보 열기"><p><span class="ui">운용 정보</span>나 오른쪽 위 최근 단속 카드를 누르면 단속 조건, 최근 단속 차량, 이번 운용의 기록 수가 화면 위에 열립니다. 운용 중에는 자동 화질 상태(동작 중 · 조정 중 등)도 함께 표시됩니다.</p>
+<p>다시 누르거나 영상을 누르면 닫힙니다.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-018.jpg"></div><div class="cap">그림 18: 운용 정보</div></div>
+<h2>운용 종료</h2>
+<div data-ml="운용 종료"><p>주 버튼 <span class="ui">운용 종료</span>를 누르고 확인합니다. 상태가 <span class="ui">준비 완료</span>로 돌아옵니다.</p></div>
+<div data-ml="운용 중 잠금"><p>설정이 바뀌지 않도록 운용 중에는 <span class="ui">설치</span> 메뉴와 <span class="ui">DEMO</span>가 잠깁니다(자물쇠 표시). <span class="ui">위반 기록</span>, <span class="ui">레이더</span>, <span class="ui">시스템</span> 화면은 운용 중에도 볼 수 있습니다.</p></div>
+
+<!-- 7 -->
+<h1 data-chap="7">위반 기록</h1>
+<p>저장된 단속 기록을 날짜별로 찾고, 사진과 속도를 확인합니다.</p>
+<h2>기록 찾기와 사진 보기</h2>
+<div class="figblock"><div class="fig"><img src="img/im-019.jpg"></div><div class="cap">그림 19: 위반 기록 - 왼쪽은 목록, 오른쪽은 선택한 기록</div></div>
+<div data-ml="기록 확인 단계"><ol><li>메뉴에서 <span class="ui">위반 기록</span>을 누릅니다. 가장 최근 기록부터 표시됩니다.</li>
+<li>위쪽의 <span class="ui">오늘</span> · <span class="ui">최근 7일</span> · <span class="ui">전체</span>로 기간을 선택합니다. 달력 아이콘을 누르면 기록이 있는 날짜를 골라 볼 수 있습니다.</li>
+<li>목록에서 기록을 누르면 오른쪽에 사진과 위반 일시, 제한속도, 차로, 일련번호가 표시됩니다.</li>
+<li>사진의 ‹ › 또는 아래 작은 사진을 눌러 1차·2차 촬영, 차량 확대, 번호판 사진을 넘겨 봅니다. 모서리 아이콘을 누르면 크게 볼 수 있습니다.</li></ol></div>
+<h2>기록 관리</h2>
+<div data-ml="새로 고침"><p>새로 고침 아이콘을 누르면 최신 기록을 다시 불러옵니다.</p></div>
+<div data-ml="확인 필요 기록"><p>구간 속도와 레이더 속도가 크게 다른 기록에는 <span class="ui">확인 필요</span>가 표시됩니다.</p></div>
+<div data-icon="note"><b class="note-t">참고:</b><span class="ui">확인 필요</span>가 표시된 기록은 사진으로 한 번 더 확인하십시오.</div>
+<div data-ml="보관 기간"><p>기록은 30일 동안 보관되며, 저장 공간이 부족해지면 가장 오래된 기록부터 자동으로 정리됩니다.</p></div>
+
+<!-- 8 -->
+<h1 data-chap="8">레이더</h1>
+<p>레이더가 보고 있는 차량을 위에서 내려다본 그림으로 표시합니다. 설치 확인과 점검에 사용합니다. <span class="ui">시스템</span> 화면의 레이더 카드에서 <span class="ui">레이더 화면 열기</span>를 눌러 엽니다.</p>
+<h2>레이더 화면</h2>
+<div class="figblock"><div class="fig"><img src="img/im-020.jpg"></div><div class="cap">그림 20: 레이더 화면</div></div>
+<div data-ml="수신 상태"><p>제목 옆에 <span class="ui">수신 중</span>이 표시되면 레이더 자료가 들어오고 있습니다.</p></div>
+<div data-ml="감지 차량"><p>그림의 점이 차량이며 옆에 속도가 표시됩니다. 보라색 영역은 카메라가 보는 범위(시야각)입니다.</p></div>
+<div data-ml="궤적 표시"><p>켜면 차량이 지나간 길이 선으로 남습니다. <span class="ui">지우기</span>로 지웁니다.</p></div>
+<div data-ml="표시 범위"><p><span class="ui">맞춤</span>을 누르면 도로에 맞게 그림 범위를 다시 맞춥니다.</p></div>
+<div data-ml="설치 값"><p>레이더의 높이, 방위각, 측정 방향입니다. <span class="ui">다시 읽기</span>로 레이더에 저장된 값을 확인합니다.</p></div>
+<div data-ml="방위각 자동 보정"><p>지나가는 차량의 궤적으로 레이더가 도로와 이루는 각도를 측정해 맞춥니다.</p></div>
+<div data-icon="info"><b class="note-t">참고:</b>레이더 화면은 운용 중에도 열 수 있습니다. 왼쪽 위 <span class="ui">‹ 시스템</span>을 누르면 시스템 화면으로 돌아갑니다.</div>
+<div data-icon="note"><b class="note-t">참고:</b>레이더의 설치 값은 설치 담당자만 변경하십시오.</div>
+
+<!-- 9 -->
+<h1 data-chap="9">시스템</h1>
+<p>장비 상태를 한곳에서 확인하고, 언어와 날짜·시간을 설정하고, 레이더 화면을 엽니다.</p>
+<div class="figblock"><div class="fig"><img src="img/im-021.jpg"></div><div class="cap">그림 21: 시스템 화면</div></div>
+<h2>상태</h2>
+<div data-ml="표시 항목"><p>다음 항목의 상태를 한곳에서 표시합니다:</p>
+<ul><li>장치: 카메라·레이더·렌즈</li><li>AI: 차량 검지·번호판 인식·차선 검지</li><li>시스템 자원: CPU 온도·저장 공간</li></ul></div>
+<div data-ml="켠 직후"><p>장비를 켠 직후에는 응답을 기다리는 장치가 <span class="ui">확인 중</span>으로 표시되다가(레이더·렌즈 최대 20초, AI 모델 최대 2분) 실제 상태로 바뀝니다.</p></div>
+<h2>화면</h2>
+<div data-ml="언어"><p>한국어와 English를 사용할 수 있습니다. 中文과 日本語는 추후 지원 예정입니다.</p></div>
+<div data-ml="라이트·다크"><p>화면 맨 위의 해·달 버튼으로 바꿉니다.</p></div>
+<div data-ml="설정 유지"><p>선택한 언어와 화면 모드는 장비를 다시 켜도 유지됩니다.</p></div>
+<h2>레이더</h2>
+<div data-ml="레이더 카드"><p>레이더 카드에 수신 상태(<span class="ui">수신 중</span> · <span class="ui">수신 없음</span>)가 표시됩니다. <span class="ui">레이더 화면 열기</span>를 누르면 "<i>레이더</i>" 장의 레이더 화면이 열리고, 오른쪽 메뉴에는 <span class="ui">시스템</span>이 선택된 채로 남습니다.</p></div>
+<h2>날짜·시간</h2>
+<div data-ml="날짜·시간 변경"><p><span class="ui">변경</span>을 누르고 연도, 월, 일, 시, 분을 선택한 뒤 <span class="ui">날짜·시간 변경 적용</span>을 누릅니다. 이후 기록은 바뀐 시각으로 저장됩니다.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-022.jpg"></div><div class="cap">그림 22: 날짜 및 시간 설정</div></div>
+<div data-icon="caution"><b class="note-t">주의:</b>기록의 시각은 증거 자료가 됩니다. 장비를 켠 뒤 날짜와 시간이 맞는지 반드시 확인하십시오.</div>
+<h2>유지보수</h2>
+<div data-ml="냉각 팬"><p>제목 옆 스위치로 장비의 냉각 팬 두 개를 함께 켜고 끕니다. 프로그램이 시작되면 항상 켜집니다.</p></div>
+<div data-ml="처음부터 설정"><p>설치 단계를 첫 단계부터 다시 합니다. 장비를 다른 장소로 옮겼을 때 사용합니다.</p></div>
+<div data-ml="시스템 초기화"><p>단속 설정, 차선, 융합 보정을 초기화합니다. 카메라 설정과 위반 기록은 유지됩니다. 실행 전에 한 번 더 확인합니다.</p></div>
+<div data-icon="info"><b class="note-t">정보:</b>시스템 화면 오른쪽 위에서 소프트웨어 버전을 확인할 수 있습니다.</div>
+
+<!-- 10 -->
+<h1 data-chap="10">DEMO</h1>
+<p>장비 사용법을 영상으로 보거나, 기록된 현장 자료로 설치와 운용을 연습합니다.</p>
+<h2>DEMO 메뉴</h2>
+<div class="figblock"><div class="fig"><img src="img/im-023.jpg"></div><div class="cap">그림 23: DEMO 메뉴</div></div>
+<div data-ml="설치 안내"><p>화면별 사용 방법 영상입니다. 목록에서 골라 재생합니다. 영상만 재생하며 설정은 바뀌지 않습니다.</p></div>
+<div data-ml="체험 시연"><p>현장에서 기록한 자료로 설치와 운용을 직접 해봅니다. 체험 중의 설정과 기록은 따로 저장되어 실제 설정과 기록에 영향을 주지 않습니다.</p>
+<p>시작하거나 끝낼 때 안내 화면이 나오고 프로그램이 다시 시작되어 몇 초 걸립니다. 체험 중에도 시스템 화면의 CPU·카메라 온도는 실제 장비 값입니다.</p></div>
+<div data-icon="info"><b class="note-t">참고:</b>설치 화면의 <span class="ui">도움말</span>을 누르면 그 단계의 안내 영상이 바로 재생됩니다. 운용 중에는 DEMO를 사용할 수 없습니다.</div>
+
+<!-- 11 -->
+<h1 data-chap="11">메뉴 개요</h1>
+<h2>터치 화면 메뉴</h2>
+<div class="dh">운용</div>
+<table class="d"><tr><td>운용 시작 / 운용 종료</td><td>주 버튼으로 단속을 시작하고 끝냅니다</td></tr>
+<tr><td>운용 정보</td><td>단속 조건, 최근 단속, 기록 수, 자동 화질 상태</td></tr>
+<tr><td>최근 단속</td><td>마지막 기록 차량의 속도와 번호판</td></tr></table>
+<div class="dh">위반 기록</div>
+<table class="d"><tr><td>기간</td><td>오늘 · 최근 7일 · 전체 · 달력</td></tr>
+<tr><td>기록 상세</td><td>위반 일시, 제한속도, 차로, 일련번호</td></tr>
+<tr><td>사진</td><td>1차·2차 촬영, 차량 확대, 번호판</td></tr></table>
+<div class="dh">설치</div>
+<table class="d"><tr><td>카메라</td><td>줌, 자동 세팅, 기본값, 수동 조정</td></tr>
+<tr><td class="sub">- 수동 조정</td><td>노출 · 게인 · 조리개 · 줌 · 초점</td></tr>
+<tr><td>설치 설정</td><td>카메라 위치, 차량 진행 방향, 전체 차로 수, 단속차로, 제한속도, 차선</td></tr>
+<tr><td class="sub">- 차선 그리기</td><td>자동 검출, 다시 촬영, 되돌리기, 삭제, 적용</td></tr>
+<tr><td>융합 보정</td><td>레이더 방향, 차로 학습, 기준점 4곳, 검증</td></tr>
+<tr><td>도움말</td><td>단계별 안내 영상</td></tr></table>
+<div class="dh">시스템</div>
+<table class="d"><tr><td>상태</td><td>장치 · AI · 시스템 자원</td></tr>
+<tr><td>화면</td><td>언어 (한국어 · English)</td></tr>
+<tr><td>날짜·시간</td><td>변경</td></tr>
+<tr><td>레이더</td><td>수신 상태, 레이더 화면 열기</td></tr>
+<tr><td class="sub">- 레이더 화면</td><td>궤적 표시, 표시 범위, 설치 값, 방위각 자동 보정</td></tr>
+<tr><td>유지보수</td><td>냉각 팬, 처음부터 설정, 시스템 초기화</td></tr></table>
+<div class="dh">화면 위쪽 막대</div>
+<table class="d"><tr><td>로고</td><td>운용 화면으로 돌아가기</td></tr>
+<tr><td>장비 상태</td><td>카메라 · 레이더 · AI · 시스템</td></tr>
+<tr><td>DEMO</td><td>설치 안내, 체험 시연</td></tr>
+<tr><td>라이트·다크</td><td>해 · 달</td></tr></table>
+
+<!-- 12 -->
+<h1 data-chap="12">진단과 서비스</h1>
+<h2>유지 관리</h2>
+<div data-ml="일상 점검"><p>운용 전에 다음 사항을 확인하십시오:</p>
+<ul><li>날짜와 시간이 맞는지</li><li>장비 상태가 모두 초록(정상)인지</li><li>카메라 영상에 단속 차로가 모두 보이는지</li><li>장비 주변의 통풍이 원활하고 햇빛이 가려져 있는지</li></ul></div>
+<div data-ml="청소"><p>카메라 창과 레이더 앞면이 더러우면 영상과 측정에 영향을 줄 수 있습니다. 부드럽고 깨끗한 천으로 닦으십시오.</p></div>
+<h2>상태 표시</h2>
+<div data-ml="색의 의미"><p>화면의 색은 늘 같은 뜻입니다. 노란색이나 빨간색이 보이면 "<i>문제 해결</i>"의 표를 확인하십시오.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-024.jpg"></div><div class="cap">그림 24: 상태 색</div>
+<ol class="legend"><li><span>1</span>정상(초록) - 그대로 사용하십시오</li><li><span>2</span>경고(노랑) - 확인이 필요합니다</li><li><span>3</span>오류(빨강) - 점검이 필요합니다</li></ol></div>
+<div data-ml="상단 표시"><p>문제가 생기면 화면 맨 위 장비 상태가 오류·경고 개수로 바뀝니다. <span class="ui">시스템</span> 화면에서 어느 항목인지 확인하십시오.</p></div>
+<div class="figblock"><div class="fig"><img src="img/im-025.jpg"></div><div class="cap">그림 25: 문제가 있을 때의 상단 표시</div></div>
+<h2>문제 해결</h2>
+<div data-ml="고장 발생 시 조치"><p>운용자는 발생한 문제를 해결하기 위해 적절한 조치를 취해야 할 책임이 있습니다. 아래 표에서 상황과 할 일을 확인하십시오.</p></div>
+<div class="trow head"><table class="t"><tr><th style="width:42%">상황</th><th>할 일</th></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">왼쪽 위에 '설정 필요'</td><td>설치가 끝나지 않았습니다. 주 버튼 <span class="ui">설정 계속</span>을 눌러 남은 단계를 마칩니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">켠 직후 회색 '확인 중'</td><td>장치의 응답을 기다리는 중입니다. 잠시 기다리면 실제 상태로 바뀝니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">영상이 멈추고 '화면을 눌러 다시 보기'</td><td>5분 동안 조작이 없어 발열을 줄이기 위해 멈춘 것입니다. 화면을 누르면 다시 켜집니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">'카메라를 다시 켜지 못했습니다'</td><td>화면을 다시 누릅니다. 계속되면 카메라 케이블과 전원을 확인합니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">'너무 밝습니다 / 어둡습니다'</td><td>카메라 단계에서 <span class="ui">② 자동 세팅</span>을 누릅니다. 처음부터 맞추려면 <span class="ui">기본값</span>을 누릅니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">운용 시작이 되지 않음</td><td>화면에 이유가 표시됩니다. 안내에 따라 해당 설정이나 장치를 확인한 뒤 다시 시도합니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">운용 중 '점검 필요'</td><td>장치에 문제가 생겼습니다. <span class="ui">원인 보기</span>를 눌러 원인과 대처 방법을 확인합니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">'카메라 영상 끊김'</td><td>장비가 자동으로 다시 연결합니다. 계속되면 카메라 케이블과 전원을 확인합니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">레이더가 노란색·빨간색</td><td><span class="ui">시스템 › 레이더</span> 카드에서 수신 상태를 보고, 레이더 케이블과 전원을 확인합니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">저장 공간 경고</td><td>오래된 기록이 자동으로 정리됩니다. 계속 경고가 표시되면 담당자에게 알립니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">온도 경고</td><td>장비 주변의 통풍과 햇빛 가림을 확인합니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">날짜·시간이 틀림</td><td><span class="ui">시스템 › 날짜·시간 › 변경</span>에서 맞춥니다.</td></tr></table></div>
+<div class="trow"><table class="t"><tr class="split"><td style="width:42%">설치 메뉴에 자물쇠</td><td>운용 중입니다. 운용 종료 후 설정을 바꿉니다.</td></tr></table></div>
+<h2>수리 시 진행 방법</h2>
+<div data-ml="서비스 문의"><p>위 조치로 해결되지 않으면 <span class="ui">시스템</span> 화면의 상태와 소프트웨어 버전을 확인한 뒤 엠클라비스(주) 서비스 담당자에게 문의하십시오.</p>
+<p>문의 시 다음 정보를 알려 주십시오:</p>
+<ul><li>소프트웨어 버전</li><li>화면에 표시된 상태와 안내 문구</li><li>문제가 발생한 일시와 상황</li></ul></div>
+
+<!-- 13 -->
+<h1 data-chap="13">철수 및 폐기</h1>
+<h2>철수 단계</h2>
+<div data-icon="warning"><b class="note-t">경고:</b>철수하기 전에 도로 작업 안전 규정에 따라 교통 안전 조치를 하십시오.</div>
+<div data-ml="철수 단계"><ol><li>주 버튼 <span class="ui">운용 종료</span>를 누르고 상태가 <span class="ui">준비 완료</span>로 바뀌었는지 확인합니다.</li>
+<li>필요하면 <span class="ui">위반 기록</span>에서 이번 운용의 기록을 확인합니다.</li>
+<li>장비의 전원을 끄고 케이블을 분리합니다.</li>
+<li>"<i>포장, 운반, 보관</i>"의 지침에 따라 운반합니다.</li></ol></div>
+<div data-icon="info"><b class="note-t">정보:</b>다른 장소에 다시 설치할 때는 <span class="ui">설정 계속</span> › <span class="ui">처음부터 하기</span>로 설치 단계를 처음부터 진행하십시오.</div>
+<h2>폐기</h2>
+<div data-icon="bin"><p>장비를 일반 생활 폐기물로 버리지 마십시오. 전기·전자 장비 폐기에 관한 해당 국가의 규정에 따라 전문 재활용 업체를 통해 폐기하십시오.</p></div>
+<div data-icon="note"><b class="note-t">참고:</b>폐기 전에 장비에 저장된 위반 기록을 운용 기관의 규정에 따라 처리하십시오.</div>
+
+<!-- 14 -->
+<h1 data-chap="14">부록</h1>
+<h2>기술 자료</h2>
+<div class="row full dhint"><p>아래 값은 소프트웨어 1.9.23 기준입니다. <span class="ph">음영</span> 표시 항목은 하드웨어 사양에 맞게 기입이 필요합니다.</p></div>
+<div class="dh">시스템 구성</div>
+<table class="d"><tr><td>센서</td><td>카메라(줌 렌즈), 레이더</td></tr>
+<tr><td>AI 기능</td><td>차량 검지, 번호판 인식(OCR), 차선 검지</td></tr>
+<tr><td>조작부</td><td>터치 화면, HDMI 외부 모니터(마우스 조작)</td></tr>
+<tr><td>냉각</td><td>냉각 팬 2개</td></tr></table>
+<div class="dh">단속 기능</div>
+<table class="d"><tr><td>단속 방향</td><td>다가오는 차량</td></tr>
+<tr><td>단속차로</td><td>여러 차로 동시 선택 가능</td></tr>
+<tr><td>제한속도 0 입력 시</td><td>지나가는 모든 차량 기록</td></tr>
+<tr><td>기록 내용</td><td>1차·2차 촬영, 차량 확대, 번호판 사진, 위반 일시, 속도, 제한속도, 차로, 일련번호</td></tr>
+<tr><td>기록 보관</td><td>30일 (저장 공간 부족 시 오래된 기록부터 자동 정리)</td></tr></table>
+<div class="dh">카메라 설정 범위</div>
+<table class="d"><tr><td>줌</td><td>1 … 10단계</td></tr>
+<tr><td>노출</td><td>100 … 50000 µs (100 µs 단위)</td></tr>
+<tr><td>기본값</td><td>줌 1단계, 노출 100 µs, 게인 2000</td></tr></table>
+<div class="dh">화면 및 동작</div>
+<table class="d"><tr><td>화면 일시 정지</td><td>운용하지 않을 때 5분 동안 조작이 없으면</td></tr>
+<tr><td>일시 정지 해제</td><td>화면을 누르면 1초 이내</td></tr>
+<tr><td>켠 직후 확인 시간</td><td>레이더·렌즈 최대 20초, AI 모델 최대 2분</td></tr>
+<tr><td>표시 언어</td><td>한국어, English (中文, 日本語 추후 지원)</td></tr>
+<tr><td>화면 모드</td><td>라이트, 다크</td></tr></table>
+<div class="dh">하드웨어</div>
+<table class="d"><tr><td>전원 공급</td><td><span class="ph">[기입 필요]</span></td></tr>
+<tr><td>소비 전력</td><td><span class="ph">[기입 필요]</span></td></tr>
+<tr><td>레이더 주파수 대역</td><td><span class="ph">[기입 필요]</span></td></tr>
+<tr><td>측정 속도 범위</td><td><span class="ph">[기입 필요]</span></td></tr>
+<tr><td>작동 온도</td><td><span class="ph">[기입 필요]</span></td></tr>
+<tr><td>보호 등급</td><td><span class="ph">[기입 필요]</span></td></tr>
+<tr><td>크기 / 무게</td><td><span class="ph">[기입 필요]</span></td></tr></table>
+<h2>초기화 범위</h2>
+<table class="t"><tr><th style="width:34%">기능</th><th>초기화되는 항목</th><th style="width:32%">유지되는 항목</th></tr>
+<tr><td>처음부터 하기</td><td>설치 단계 진행 상태</td><td>카메라 값, 위반 기록</td></tr>
+<tr><td>카메라 기본값</td><td>줌, 노출, 게인</td><td>설치 설정, 위반 기록</td></tr>
+<tr><td>시스템 초기화</td><td>단속 설정, 차선, 융합 보정</td><td>카메라 설정, 위반 기록</td></tr></table>
+<h2>상표</h2>
+<p>VISTA-M10과 MCLAVIS는 엠클라비스(주)의 상표입니다. 기타 모든 상표와 상호명은 해당 소유자의 재산입니다.</p>
+
+</div>
+<!-- /src -->
+
+<div id="pages"></div>
+
+<script>
+async function run() {
+const DOCID = 'M10-KO-261016';
+const PRODUCT = 'VISTA-M10 • 이동식 무인단속 시스템';
+const EDIT_DATE = '2026-10-16';
+
+const icons = { info:'i-info', note:'i-note', caution:'i-caution', warning:'i-warning', danger:'i-danger', doc:'i-doc', bin:'i-bin' };
+const wm = () => '<img class="wm" src="img/logo.png" alt="MCLAVIS 엠클라비스㈜">';
+const pagesEl = document.getElementById('pages');
+let pageNo = 0;
+
+function newPage(cls) {
+  pageNo++;
+  const p = document.createElement('div');
+  p.className = 'page ' + (pageNo % 2 ? 'odd' : 'even') + (cls ? ' ' + cls : '');
+  p.dataset.no = pageNo;
+  pagesEl.appendChild(p);
+  return p;
+}
+function decorate(p, chapterTitle) {
+  const even = p.classList.contains('even');
+  p.insertAdjacentHTML('beforeend',
+    `<div class="hdr"><span class="ct">${chapterTitle}</span><span class="logo">${wm()}</span></div>` +
+    `<div class="docid">${DOCID}</div>` +
+    `<div class="ftr">${even ? `<span>${p.dataset.no}</span><span>${PRODUCT}</span>` : `<span>${PRODUCT}</span><span>${p.dataset.no}</span>`}</div>` +
+    `<div class="body"></div>`);
+  return p.querySelector('.body');
+}
+
+/* 원고의 요소 하나를 여백 칼럼 + 본문 칼럼 행으로 변환 */
+const counters = { chap: 0, sec: 0 };
+const toc = [];
+function toRow(el) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  const ml = document.createElement('div'); ml.className = 'ml';
+  const bd = document.createElement('div'); bd.className = 'bd';
+  row.append(ml, bd);
+  const tag = el.tagName;
+  if (tag === 'H1') {
+    counters.chap = +el.dataset.chap; counters.sec = 0;
+    row.classList.add('h1'); row.dataset.chapter = `${counters.chap} ${el.textContent}`;
+    bd.innerHTML = `<h1><span class="n">${counters.chap}</span>${el.innerHTML}</h1>`;
+    row.dataset.toc = JSON.stringify({ lvl: 1, n: counters.chap, t: el.textContent });
+  } else if (tag === 'H2') {
+    counters.sec++;
+    row.classList.add('h2');
+    const n = `${counters.chap}.${counters.sec}`;
+    bd.innerHTML = `<h2><span class="n">${n}</span>${el.innerHTML}</h2>`;
+    row.dataset.toc = JSON.stringify({ lvl: 2, n, t: el.textContent });
+  } else if (tag === 'H3') {
+    row.classList.add('h3'); bd.innerHTML = `<h3>${el.innerHTML}</h3>`;
+  } else if (el.classList.contains('row')) {
+    return el.cloneNode(true);
+  } else {
+    if (el.dataset.icon) { ml.classList.add('icon'); ml.innerHTML = `<svg class="ic"><use href="#${icons[el.dataset.icon]}"/></svg>`; }
+    else if (el.dataset.ml) { ml.innerHTML = el.dataset.ml; if (el.dataset.ml.length === 1) ml.classList.add('icon'); }
+    if (tag === 'DIV' && (el.dataset.ml || el.dataset.icon) && !el.classList.length) bd.innerHTML = el.innerHTML;
+    else bd.appendChild(el.cloneNode(true));
+    if (el.classList.contains('trow')) row.classList.add('trow-r');
+  }
+  return row;
+}
+
+function overflow(body) { return body.scrollHeight > body.clientHeight + 1; }
+
+/* 블록을 페이지에 흘려 넣기 */
+function flow(rows, opts) {
+  let page, body, chapter = opts.chapter || '';
+  const start = () => { page = newPage(); body = decorate(page, chapter); };
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    if (r.dataset.chapter) { chapter = r.dataset.chapter; start(); }
+    else if (!body) start();
+    body.appendChild(r);
+    r.dataset.page = page.dataset.no;
+    if (overflow(body)) {
+      body.removeChild(r);
+      // 제목이 페이지 맨 아래에 홀로 남지 않도록 함께 넘김
+      const carry = [];
+      while (body.lastElementChild && (/\b(h2|h3)\b/.test(body.lastElementChild.className) || body.lastElementChild.querySelector('.trow.head, .bd > .dh:only-child'))) carry.unshift(body.removeChild(body.lastElementChild));
+      // 그림의 설명 행(그림 직전)도 가능하면 함께
+      start();
+      for (const c of carry) { body.appendChild(c); c.dataset.page = page.dataset.no; }
+      body.appendChild(r); r.dataset.page = page.dataset.no;
+      // 표 머리글 반복
+      if (!carry.length && r.classList.contains('trow-r') && opts.thead && !r.querySelector('.head')) {
+        const h = opts.thead.cloneNode(true); body.insertBefore(h, r);
+      }
+      if (r.classList.contains('trow-r') && r.querySelector('.head')) opts.thead = r.cloneNode(true);
+    } else if (r.querySelector('.trow.head')) opts.thead = r.cloneNode(true);
+    // 표 첫 줄 위쪽 선
+    if (r.classList.contains('trow-r') && r.previousElementSibling && !r.previousElementSibling.classList.contains('trow-r')) {
+      const tr = r.querySelector('tr.split'); if (tr) tr.classList.remove('split');
+    }
+  }
+}
+
+/* ---------- 1. 표지 ---------- */
+const cover = newPage('cover');
+cover.innerHTML = `
+  <div class="c-title">사용 설명서</div>
+  <div class="c-sub">이동식 무인 교통단속 시스템</div>
+  <div class="c-prod">VISTA-M10</div>
+  <div class="c-ver">소프트웨어 1.9.23</div>
+  <div class="c-img"><div class="frame"><img src="img/im-017.jpg"></div><div class="stand"></div></div>
+  <div class="c-docicon"><svg class="ic" style="width:8mm;height:8mm"><use href="#i-doc"/></svg></div>
+  <div class="c-docid">Document ID: ${DOCID}</div>
+  <div class="band" style="left:0;width:56mm"></div>
+  <div class="band" style="left:58mm;width:4.2mm"></div>
+  <div class="band" style="left:64.2mm;right:0"></div>
+  <div class="c-maker">엠클라비스(주)</div>
+  <div class="c-logo">${wm()}</div>`;
+
+/* ---------- 2. 본문 행 만들기 ---------- */
+const srcRows = [...document.getElementById('src').children].map(toRow);
+
+/* ---------- 3. 목차 (쪽 번호는 나중에 채움) ---------- */
+const tocRows = [];
+const tocHead = document.createElement('div'); tocHead.className = 'row h1'; tocHead.dataset.chapter = '목차';
+tocHead.style.display = 'block'; tocHead.innerHTML = '<h1>목차</h1>';
+tocRows.push(tocHead);
+for (const r of srcRows) {
+  if (!r.dataset.toc) continue;
+  const t = JSON.parse(r.dataset.toc);
+  const d = document.createElement('div'); d.className = 'row tocline';
+  d.innerHTML = t.lvl === 1
+    ? `<div class="toc1"><span>${t.n}</span><span class="t">${t.t}</span><span class="p"></span></div>`
+    : `<div class="toc2"><span></span><span>${t.n}</span><span class="t">${t.t}</span><span class="p"></span></div>`;
+  d._src = r; tocRows.push(d);
+}
+const end = document.createElement('div'); end.className = 'row tocend';
+end.innerHTML = `편집 일자: ${EDIT_DATE}`;
+tocRows.push(end);
+// 목차 페이지: 머리글 왼쪽 칼럼 없이 전체 폭
+flow(tocRows, { chapter: '목차' });
+document.querySelectorAll('.tocline').forEach(el => el.closest('.body').classList.add('tocwrap'));
+document.querySelectorAll('.page').forEach(p => { const b = p.querySelector('.body'); if (b && b.querySelector('.tocline')) b.classList.add('tocwrap'); });
+// 목차가 홀수 쪽에서 끝나면 빈 쪽을 넣어 1장을 오른쪽(짝수/홀수 규칙)에 맞춤 - VEGA처럼 1장은 4쪽에서 시작
+while (pageNo < 3) { const p = newPage(); decorate(p, '목차'); }
+
+/* ---------- 4. 본문 ---------- */
+flow(srcRows, {});
+
+/* ---------- 5. 쪽 번호 채우기 ---------- */
+document.querySelectorAll('.tocline').forEach(d => { d.querySelector('.p').textContent = d._src.dataset.page; });
+
+/* ---------- 6. 뒤표지 (짝수 쪽) ---------- */
+if (pageNo % 2 === 0) { const p = newPage(); decorate(p, ''); p.querySelector('.hdr').style.display = 'none'; p.querySelector('.ftr').style.display = 'none'; }
+const back = newPage('back');
+back.innerHTML = `
+  <div class="pd">Printing date:</div>
+  <div class="b-logo">${wm()}</div>
+  <div class="disc">공급 범위, 적용, 사용 및 작동 조건에 관한 정보는 인쇄 시점의 정보입니다. 소프트웨어 업데이트에 따라 화면과 기능은 예고 없이 변경될 수 있습니다.</div>
+  <div class="copy">© MClavis Co., Ltd. 2026</div>
+  <div class="band"></div>
+  <div class="addr">엠클라비스(주) · MClavis Co., Ltd.<br><span class="ph">[주소 기입]</span><br>대한민국<br>전화 <span class="ph">[기입]</span><br>E-mail: <span class="ph">[기입]</span></div>
+  <div class="web"><span class="ph">[홈페이지 기입]</span></div>
+  <div class="docid">${DOCID}</div>`;
+
+window.__done = pageNo;
+}
+window.addEventListener('load', async () => {
+  const faces=[]; document.fonts.forEach(f => faces.push(f.load().catch(()=>{})));
+  await Promise.all(faces); await document.fonts.ready; run();
+});
+</script>
+</body>
+</html>
