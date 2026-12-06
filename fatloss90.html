@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>90일 체지방 감량 코치</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#1c2b29;--mut:#566664;--line:#d9e3e1;--pri:#0e6b63;--pri2:#e2f1ef;--good:#17794a;--goodbg:#e4f5ec;--warn:#8f5400;--warnbg:#fdf0d8;--bad:#b3261e;--badbg:#fde8e6;--info:#1d5fa8;--infobg:#e6f0fb;--r:16px}
+*{box-sizing:border-box}
+html{font-size:17px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif;line-height:1.6}
+h1,h2,h3,h4,p{margin:0}
+h2{font-size:1.2rem;margin-bottom:12px}
+h3{font-size:1.05rem;margin:14px 0 8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+header.top{background:var(--pri);color:#fff;padding:14px 0}
+.top .wrap{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.top h1{font-size:1.3rem}
+.top small{display:block;opacity:.9;font-size:.85rem}
+.datebar{display:flex;gap:6px;align-items:center}
+.datebar button,.datebar input{min-height:44px;border-radius:10px;border:0;font:inherit;text-align:center}
+.datebar button{background:#fff;color:var(--pri);padding:0 14px;font-weight:700;cursor:pointer}
+.datebar input{padding:0 8px;background:#fff;color:var(--ink)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin:14px 0}
+.grid .card{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
+.lbl{font-size:.9rem;color:var(--mut);font-weight:500}
+.big{font-size:1.75rem;font-weight:700;line-height:1.3}
+.big small{font-size:1rem;font-weight:500;color:var(--mut)}
+.sub{font-size:.9rem;color:var(--mut)}
+.bar{width:100%;height:12px;background:#e6eceb;border-radius:8px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:8px}
+.bar i.warn{background:#d98a00}.bar i.bad{background:var(--bad)}.bar i.good{background:var(--good)}
+.badge{display:inline-flex;align-items:center;justify-content:center;padding:2px 12px;border-radius:99px;font-size:.88rem;font-weight:700;min-height:28px}
+.badge.good{background:var(--goodbg);color:var(--good)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}.badge.info{background:var(--infobg);color:var(--info)}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+nav.tabs button{min-height:50px;border:2px solid var(--line);background:#fff;border-radius:12px;font:inherit;font-weight:700;color:var(--mut);cursor:pointer;padding:4px 6px;display:flex;align-items:center;justify-content:center;text-align:center}
+nav.tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;margin:8px 0;font-size:.97rem}
+.note.good{background:var(--goodbg);color:#0f4f30}.note.warn{background:var(--warnbg);color:#5e3800}.note.bad{background:var(--badbg);color:#7d1913}.note.info{background:var(--infobg);color:#143f70}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:8px 0}
+.row>label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--mut);font-weight:500;flex:1 1 130px}
+input,select,textarea{font:inherit;min-height:46px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #7bc0b8;outline-offset:1px}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:2px solid var(--pri);background:var(--pri);color:#fff;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.btn.sec{background:#fff;color:var(--pri)}.btn.danger{background:#fff;color:var(--bad);border-color:var(--bad)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:.9rem}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;min-width:44px;flex:1 1 44px;border:2px solid var(--line);background:#fff;border-radius:10px;font:inherit;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8px}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chips button{min-height:42px;border:2px solid var(--pri2);background:var(--pri2);color:#0b4f49;border-radius:99px;padding:0 14px;font:inherit;font-size:.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center}
+.chips button:hover{border-color:var(--pri)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:8px 6px;text-align:center;vertical-align:middle}
+th{background:var(--pri2);font-weight:700}
+tr.sel td{background:#fffbe6}
+.tablewrap{overflow-x:auto}
+.cols{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.box{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fafcfb}
+.tip{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
+.tip h4{font-size:1.02rem;color:var(--pri)}
+.tip ul{margin:0;padding-left:1.1rem}
+.tip li{margin:2px 0}
+.cups{display:flex;flex-wrap:wrap;gap:8px}
+.cups button{width:52px;height:52px;border-radius:12px;border:2px solid #9fcbe8;background:#fff;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cups button.on{background:#d6ebfa;border-color:#2b7bb9}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week div{border:1px solid var(--line);border-radius:10px;padding:6px 2px;text-align:center;font-size:.85rem;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:86px;background:#fff}
+.week div.today{border:2px solid var(--pri);background:var(--pri2)}
+.week b{font-size:.95rem}
+.chart{width:100%;height:auto;display:block}
+.chart .gl{stroke:#e3eae9;stroke-width:1}.chart .gl.v{stroke:#eef2f1}
+.chart .ax{font-size:11px;fill:#566664}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:.88rem;color:var(--mut);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:6px;border-radius:3px}
+.empty{padding:20px;text-align:center;color:var(--mut)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.thumbs div{position:relative}
+.thumbs img{width:110px;height:140px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.thumbs button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:50;cursor:zoom-out}
+.lightbox img{max-width:94vw;max-height:92vh;border-radius:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c2b29;color:#fff;padding:12px 20px;border-radius:12px;z-index:60;font-size:.95rem;max-width:90vw;text-align:center}
+.hint{font-size:.85rem;color:var(--mut)}
+.mealhead{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin:12px 0 4px;color:var(--pri)}
+.meal{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:.95rem}
+.meal button{border:0;background:transparent;color:var(--bad);font-size:1.1rem;cursor:pointer;min-width:36px;min-height:36px}
+footer{margin:30px 0 50px;font-size:.85rem;color:var(--mut)}
+@media (max-width:600px){html{font-size:16.5px}.big{font-size:1.55rem}.week div{font-size:.75rem;min-height:78px}nav.tabs button{font-size:.88rem}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1>90일 체지방 감량 코치</h1><small>꾸준함 · 회복 · 관절 보호가 먼저입니다</small></div>
+  <div class="datebar" id="datebar"></div>
+</div></header>
+<div class="wrap">
+  <div id="summary"></div>
+</div>
+<nav class="tabs"><div class="wrap" id="nav"></div></nav>
+<main class="wrap" id="content"></main>
+<div class="wrap"><footer>
+  ※ 이 앱은 일반적인 건강 정보와 기록 도구이며 의료 조언이 아닙니다. 고혈압·당뇨·관절/심장 질환이 있거나 통증이 2~3일 이상 지속되면 의료진과 상의하세요.
+  하루 1,700 kcal 미만의 극단적 섭취 제한, 주 1kg 초과 감량, 통증을 참는 운동은 권장하지 않습니다. 음식 영양값은 일반적인 1회 분량 기준의 대략값입니다.
+</footer></div>
+<div id="overlay"></div>
+<div id="toast" class="toast" hidden></div>
+<noscript><p style="padding:20px">이 앱은 JavaScript가 필요합니다.</p></noscript>
+
+<script>
+/* ================= 유틸 ================= */
+const $=(s,el=document)=>el.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return fmt(d);};
+const diffDays=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const today=()=>fmt(new Date());
+const mondayOf=s=>{const d=parse(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return fmt(d);};
+const DOW=['일','월','화','수','목','금','토'];
+const md=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}`;};
+const r1=n=>Math.round(n*10)/10;
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const num=(n,d=1)=>n==null||isNaN(n)?'–':Number(n).toFixed(d);
+const sgn=(n,d=1)=>n==null?'–':(n>0.049?'+':n<-0.049?'−':'±')+Math.abs(n).toFixed(d);
+const comma=n=>Math.round(n).toLocaleString('ko-KR');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ================= 상수 ================= */
+const TYPES={swim:{n:'수영',i:'🏊'},jog:{n:'슬로우조깅',i:'🏃'},golf:{n:'골프',i:'⛳'},str:{n:'근력',i:'🏋️'}};
+const WEEK_TARGET={swim:3,jog:1,golf:1,str:2};
+const INT_LABEL={1:'가볍게',2:'보통',3:'힘들게'};
+const PLAN=[
+ {t:'swim',short:'수영(가볍게)',txt:'수영 30~40분 (회복형·천천히) — 컨디션이 나쁘면 완전 휴식'},
+ {t:'str',short:'근력 A',txt:'근력 A: 상체·코어 40분 (머신·밴드, 가벼운 중량 12~15회)'},
+ {t:'swim',short:'수영',txt:'수영 40분 (자유형·배영 중심, 평영 킥은 무릎 보호를 위해 최소화)'},
+ {t:'jog',short:'슬로우조깅',txt:'슬로우조깅 20~30분 (걷기 섞기) — 무릎이 불편하면 평지 걷기로 대체'},
+ {t:'swim',short:'수영',txt:'수영 40분 (한 번에 쉬지 않는 거리를 조금씩 늘리기)'},
+ {t:'str',short:'근력 B',txt:'근력 B: 하체·등·코어 35분 (얕은 스쿼트·힙힌지·브릿지)'},
+ {t:'golf',short:'골프',txt:'골프: 카트 대신 걷기 + 라운드 전후 스트레칭 10분'}
+];
+const FOODS=[
+ {id:'rice23',n:'밥 2/3공기(140g)',k:200,p:4,f:.5,c:44,g:'밥·국'},
+ {id:'rice12',n:'밥 1/2공기',k:150,p:3,f:.4,c:33,g:'밥·국'},
+ {id:'rice1',n:'밥 1공기(210g)',k:300,p:6,f:.6,c:66,g:'밥·국'},
+ {id:'doen',n:'된장국(건더기 위주)',k:60,p:5,f:2.5,c:5,g:'밥·국'},
+ {id:'miyeok',n:'미역국(국물 반)',k:50,p:4,f:2.5,c:3,g:'밥·국'},
+ {id:'kimchijjigae',n:'김치찌개(건더기 위주)',k:150,p:12,f:9,c:5,g:'밥·국'},
+ {id:'mackerel',n:'생선구이 1토막',k:230,p:20,f:16,c:0,g:'단백질 반찬'},
+ {id:'tofu',n:'두부부침 1/2모',k:150,p:14,f:9,c:3,g:'단백질 반찬'},
+ {id:'eggroll',n:'계란말이 3쪽',k:120,p:8,f:9,c:1.5,g:'단백질 반찬'},
+ {id:'bulgogi',n:'불고기 100g',k:200,p:17,f:11,c:8,g:'단백질 반찬'},
+ {id:'jeyuk',n:'제육볶음 1인분',k:300,p:22,f:18,c:12,g:'단백질 반찬'},
+ {id:'chicken',n:'닭가슴살 100g',k:110,p:23,f:1.2,c:0,g:'단백질 반찬'},
+ {id:'egg',n:'삶은 계란 1개',k:75,p:6.5,f:5,c:.5,g:'단백질 반찬'},
+ {id:'namul',n:'나물 반찬',k:40,p:2,f:2,c:5,g:'곁들임'},
+ {id:'kimchi',n:'김치 한 접시',k:15,p:1,f:0,c:3,g:'곁들임'},
+ {id:'yogurt',n:'그릭요거트 150g(무가당)',k:120,p:15,f:3,c:7,g:'간식'},
+ {id:'shake',n:'프로틴 쉐이크 1스쿱',k:120,p:24,f:2,c:3,g:'간식'},
+ {id:'soymilk',n:'무가당 두유 190ml',k:80,p:7,f:4,c:4,g:'간식'},
+ {id:'banana',n:'바나나 1개',k:90,p:1,f:.3,c:23,g:'간식'},
+ {id:'almond',n:'아몬드 한 줌(20g)',k:120,p:4,f:10,c:4,g:'간식'},
+ {id:'gukbap',n:'국밥 1그릇(밥 반·국물 반)',k:450,p:24,f:14,c:55,g:'외식·골프'},
+ {id:'samgyeop',n:'삼겹살 150g',k:480,p:24,f:42,c:0,g:'외식·골프'},
+ {id:'noodle',n:'냉면/국수 1그릇',k:500,p:15,f:5,c:100,g:'외식·골프'},
+ {id:'beer',n:'맥주 500ml',k:200,p:2,f:0,c:16,g:'외식·골프'}
+];
+const MEALS=['아침','점심','저녁','간식'];
+const KEY='fl90.v1';
+
+/* ================= 목표 계산 ================= */
+function calcTargets(p,w){
+  const bmr=10*w+6.25*p.height-5*p.age+(p.sex==='female'?-161:5);
+  const maint=Math.round(bmr*p.activity/10)*10;
+  const kcal=Math.round(Math.max(1700,maint-p.deficit)/10)*10;
+  const protein=Math.round(1.4*w);
+  const fat=Math.round(kcal*0.27/9);
+  const carb=Math.max(100,Math.round((kcal-protein*4-fat*9)/4));
+  return {bmr:Math.round(bmr),maint,kcal,protein,fat,carb};
+}
+function defaultProfile(start){
+  const p={sex:'male',age:51,height:170,startWeight:98,goalWeight:80,startDate:start,activity:1.4,deficit:600,steps:8000,water:1.9};
+  return Object.assign(p,calcTargets(p,98));
+}
+
+/* ================= 샘플 데이터 ================= */
+function mk(m,id,x){const f=FOODS.find(f=>f.id===id);return {m,n:f.n+(x!==1?` ×${x}`:''),k:Math.round(f.k*x),p:r1(f.p*x),f:r1(f.f*x),c:r1(f.c*x)};}
+function sampleMeals(rnd,full,golf){
+  const pick=a=>a[Math.floor(rnd()*a.length)];
+  const B=[['egg','egg','yogurt','banana'],['rice12','doen','eggroll','kimchi'],['soymilk','egg','egg','banana']];
+  const L=[['rice23','doen','mackerel','namul','kimchi'],['rice23','kimchijjigae','tofu','namul'],['rice23','miyeok','bulgogi','namul','kimchi']];
+  const D=[['rice1','doen','jeyuk','namul','kimchi'],['rice23','tofu','chicken','namul','kimchi'],['rice1','mackerel','eggroll','namul']];
+  const Sn=[['shake','almond'],['yogurt','banana'],['soymilk','almond','shake']];
+  const out=[];const add=(m,ids)=>ids.forEach(id=>out.push(mk(m,id,1)));
+  add('아침',pick(B));add('점심',pick(L));
+  if(full){add('저녁',golf?['samgyeop','beer','rice23','kimchi']:pick(D));add('간식',pick(Sn));}
+  return out;
+}
+function sample(){
+  const t=today(),start=addDays(t,-27),rnd=mulberry(20260101);
+  const D={v:1,profile:defaultProfile(start),daily:{},weekly:{},monthly:{}};
+  const pl={0:['swim',35,1],1:['str',40,2],2:['swim',40,2],3:['jog',25,2],4:['swim',40,2],5:['str',35,2],6:['golf',150,2]};
+  for(let i=0;i<=27;i++){
+    const d=addDays(start,i),dow=parse(d).getDay(),isT=d===t,golf=dow===6;
+    const r=D.daily[d]={workouts:[],meals:[]};
+    if(i%9!==4) r.weight=i===0?98.2:r1(98-0.1*i+(dow===1?0.5:0)+(rnd()-0.5)*0.9);
+    r.steps=isT?4300:Math.round((6200+rnd()*3300+(golf?2500:0))/100)*100;
+    r.dietOk=golf?(rnd()<.5?1:0):(rnd()<.6?2:1);
+    r.sleep=3+Math.floor(rnd()*3);r.energy=2+Math.floor(rnd()*4);
+    r.fatigue=1+Math.floor(rnd()*3);
+    if(rnd()<.25)r.pk=1+Math.floor(rnd()*2);
+    r.water=isT?4:5+Math.floor(rnd()*4);
+    if(!isT&&rnd()>.2){const [t_,mn,it]=pl[dow];r.workouts.push({t:t_,min:mn,int:it,note:''});}
+    r.meals=sampleMeals(rnd,!isT,golf&&!isT);
+  }
+  let m=mondayOf(start);
+  while(m<=t){const idx=Math.max(0,diffDays(m,start)/7);D.weekly[m]={waist:r1(104.5-0.55*idx+(rnd()-0.5)*0.5)};m=addDays(m,7);}
+  D.monthly[start.slice(0,7)]={note:'시작 시점 기록: 배가 앞으로 나오고 계단을 오르면 숨이 참. 사진은 직접 추가해 보세요.',swim:300,jog:10,sit:11,plank:25};
+  if(t.slice(0,7)!==start.slice(0,7))D.monthly[t.slice(0,7)]={note:'바지 허리가 한결 편해짐. 수영 후 회복이 빨라짐.',swim:450,jog:18,sit:14,plank:35};
+  return D;
+}
+
+/* ================= 상태 ================= */
+function migrate(d){
+  const base=defaultProfile(today());
+  d.profile=Object.assign(base,d.profile||{});
+  d.daily=d.daily||{};d.weekly=d.weekly||{};d.monthly=d.monthly||{};
+  Object.values(d.daily).forEach(r=>{r.workouts=r.workouts||[];r.meals=r.meals||[];});
+  return d;
+}
+function load(){try{const j=localStorage.getItem(KEY);if(j)return migrate(JSON.parse(j));}catch(e){}return sample();}
+let S=load();
+let UI={tab:'workout',date:today(),meal:'점심',mult:1,range:'90'};
+let dirty=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해요. 사진을 줄이거나 JSON으로 내보내 주세요.');}}
+const EMPTY={workouts:[],meals:[]};
+const rec=d=>S.daily[d]||EMPTY;
+function dayRec(d){const r=S.daily[d]||(S.daily[d]={});r.workouts=r.workouts||[];r.meals=r.meals||[];return r;}
+const totals=d=>rec(d).meals.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,f:a.f+x.f,c:a.c+x.c}),{k:0,p:0,f:0,c:0});
+function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2400);}
+
+/* ================= 분석 ================= */
+function weights(){return Object.entries(S.daily).filter(([,v])=>v.weight>0).map(([d,v])=>({d,w:+v.weight})).sort((a,b)=>a.d<b.d?-1:1);}
+function ma7(W){return W.map(p=>{const win=W.filter(q=>{const k=diffDays(p.d,q.d);return k>=0&&k<=6;});return {d:p.d,w:avg(win.map(q=>q.w)),n:win.length};});}
+function avgIn(W,end,span){const a=W.filter(p=>{const k=diffDays(end,p.d);return k>=0&&k<=span;});return a.length>=3?{avg:avg(a.map(x=>x.w)),n:a.length}:null;}
+function trendInfo(){
+  const W=weights();if(W.length<3)return null;
+  const last=W[W.length-1].d,cur=avgIn(W,last,6),prev=avgIn(W,addDays(last,-7),6);
+  if(!cur)return null;
+  return {last,cur:cur.avg,prev:prev?prev.avg:null,rate:prev?prev.avg-cur.avg:null};
+}
+function rateBadge(rate){
+  if(rate==null)return ['info','기록 더 필요'];
+  if(rate<0)return ['warn','체중 증가 (수분·식사량 확인)'];
+  if(rate<0.3)return ['warn','정체 구간'];
+  if(rate<0.5)return ['info','조금 느림'];
+  if(rate<=0.8)return ['good','이상적 속도'];
+  if(rate<=1.0)return ['info','다소 빠름'];
+  return ['bad','너무 빠름 (근손실 주의)'];
+}
+function dayScore(date){
+  const r=S.daily[date];if(!r)return null;const T=totals(date),p=S.profile,det=[];
+  const diff=T.k-p.kcal;
+  const a=T.k===0?0:(diff<=150&&diff>=-300)?30:(diff<=350&&diff>=-500)?15:0;det.push(['칼로리 범위',a,30]);
+  const pr=T.p/p.protein;const b=pr>=.9?30:pr>=.7?15:0;det.push(['단백질',b,30]);
+  const cups=Math.round(p.water/.25);const c=Math.round(20*Math.min(1,(r.water||0)/cups));det.push(['수분',c,20]);
+  const d=Math.round(20*Math.min(1,(r.steps||0)/p.steps));det.push(['걸음 수',d,20]);
+  return {score:a+b+c+d,det};
+}
+function weekDates(date){const m=mondayOf(date);return [0,1,2,3,4,5,6].map(i=>addDays(m,i));}
+function weekWorkoutStats(date){
+  const ds=weekDates(date),by={};Object.keys(TYPES).forEach(k=>by[k]={n:0,min:0,int:[]});
+  let days=0,tot=0,hard=0;
+  ds.forEach(d=>{const r=S.daily[d];if(!r)return;if(r.workouts&&r.workouts.length)days++;(r.workouts||[]).forEach(w=>{const b=by[w.t];if(!b)return;b.n++;b.min+=+w.min||0;b.int.push(+w.int||2);tot+=+w.min||0;if(+w.int===3)hard++;});});
+  return {by,days,tot,hard,ds};
+}
+function recentAvg(key,end,n){const a=[];for(let i=0;i<n;i++){const v=rec(addDays(end,-i))[key];if(v!=null)a.push(+v);}return a.length?avg(a):null;}
+function kcalGuide(){
+  const t=trendInfo(),p=S.profile,end=t?t.last:today();
+  const fat=recentAvg('fatigue',end,7),slp=recentAvg('sleep',end,7);
+  const dietVals=[];for(let i=0;i<7;i++){const v=rec(addDays(end,-i)).dietOk;if(v!=null)dietVals.push(v);}
+  const adh=dietVals.length?Math.round(avg(dietVals)/2*100):null;
+  const pain=Math.max(0,...[0,1,2,3,4,5,6].map(i=>{const r=rec(addDays(end,-i));return Math.max(r.pk||0,r.ps||0,r.pb||0);}));
+  const out={tone:'info',title:'',detail:'',delta:0,adh,fat,slp};
+  if(!t||t.rate==null){out.title='데이터 수집 중';out.detail='2주 이상 체중을 기록(주 4회 이상)하면 7일 평균을 비교해 칼로리 조정 여부를 알려드려요. 지금은 현재 목표를 유지하며 습관을 만드는 시기입니다.';return out;}
+  const rate=t.rate,rec_=(fat!=null&&fat>=4)||(slp!=null&&slp<=2.5)||pain>=4;
+  if(rec_){out.tone='warn';out.delta=175;out.title='회복 우선: +150~200 kcal';out.detail=`최근 피로·수면·통증 신호(피로 ${num(fat)} / 수면 ${num(slp)} / 통증 최대 ${pain})가 좋지 않아요. 일주일 정도 150~200 kcal(밥 1/3공기 + 단백질 간식)를 늘리고 강도를 한 단계 낮춰 회복하세요. 회복이 감량 속도보다 중요합니다.`;}
+  else if(rate>1.0){out.tone='warn';out.delta=175;out.title='감량이 너무 빨라요: +150~200 kcal';out.detail=`주 ${num(rate,2)}kg 감량은 근손실 위험이 있어요. 탄수화물·단백질을 150~200 kcal 늘려 주 0.5~0.7kg 속도로 맞추세요.`;}
+  else if(rate<0.3){
+    if(adh!=null&&adh<70){out.tone='info';out.title='먼저 식단 준수율부터';out.detail=`최근 식단 준수율이 ${adh}%예요. 칼로리를 더 줄이기 전에 기록과 밥 양·국물 규칙부터 지켜 보세요. 2주 더 관찰합니다.`;}
+    else{out.tone='warn';out.delta=-125;out.title='조정 제안: −100~150 kcal';out.detail=`주 ${num(rate,2)}kg로 정체예요. 식단 준수율은 양호하니 하루 100~150 kcal(밥 1/3공기 또는 간식 1개)를 줄이거나 걸음을 1,000~1,500보 늘려 보세요. 둘 중 하나만, 2주 후 재평가합니다.`;}
+  }
+  else if(rate<0.5){out.tone='info';out.title='조금 느림: 2주 더 관찰';out.detail=`주 ${num(rate,2)}kg로 목표(0.5~0.7kg)보다 약간 느려요. 수분 변동일 수 있으니 2주 더 보고, 그래도 느리면 걸음 +1,000보 또는 −100 kcal를 적용하세요.`;}
+  else if(rate<=0.8){out.tone='good';out.title='현재 칼로리 유지';out.detail=`주 ${num(rate,2)}kg로 이상적인 속도예요. 지금 계획을 그대로 이어가세요.`;}
+  else{out.tone='info';out.title='유지 (단백질·근력 점검)';out.detail=`주 ${num(rate,2)}kg로 약간 빠른 편이에요. 단백질 ${p.protein}g과 근력 운동을 꼭 지키고, 피로가 오르면 +150 kcal를 고려하세요.`;}
+  if(out.delta<0&&p.kcal+out.delta<1700){out.delta=Math.min(0,1700-p.kcal);out.detail+=' (하한 1,700 kcal 이하로는 낮추지 않습니다.)';}
+  return out;
+}
+function condAdvice(date){
+  const r=rec(date),out=[],k=r.pk||0,s=r.ps||0,b=r.pb||0,f=r.fatigue;
+  const f3=recentAvg('fatigue',date,3);
+  if(f==null&&r.pk==null&&r.ps==null&&r.pb==null)return [['info','오늘 컨디션을 체크하면 맞춤 조언이 나와요. 피로도와 관절 통증을 가볍게 기록해 주세요.']];
+  if(Math.max(k,s,b)>=4)out.push(['bad','통증이 강해요(4~5점). 해당 부위 운동은 오늘 쉬고, 2~3일 이상 이어지거나 붓기·야간통이 있으면 정형외과/재활의학과 진료를 받으세요.']);
+  if(k>=3)out.push(['warn','무릎: 슬로우조깅·골프 라운드 대신 수영(자유형·배영)이나 평지 걷기로 바꾸세요. 평영 킥·깊은 스쿼트·런지는 피하세요. 체중이 1kg 줄면 걸을 때 무릎 하중이 약 4kg 줄어듭니다.']);
+  if(s>=3)out.push(['warn','어깨: 접영·강한 자유형 풀을 줄이고 킥판·배영 위주로. 머리 위로 미는 운동은 쉬고, 골프 스윙은 70% 힘으로 하세요.']);
+  if(b>=3)out.push(['warn','허리: 골프 연습량을 줄이고 데드리프트·윗몸일으키기 대신 데드버그·버드독·힙브릿지를 하세요. 배영과 걷기는 도움이 됩니다.']);
+  if(f!=null&&f>=4)out.push(['warn','피로가 높아요. 오늘은 강도를 한 단계 낮추거나 걷기·스트레칭으로 대체하고, 수면 7시간 이상과 단백질·탄수화물 섭취를 챙기세요.']);
+  else if(f3!=null&&f3>=3.5)out.push(['warn','최근 3일 피로가 쌓이고 있어요. 내일은 회복일(휴식 또는 가벼운 걷기)로 잡아 보세요.']);
+  if(!out.length)out.push(['good','컨디션이 괜찮아요. 계획대로 진행하되 시간·강도는 한 번에 10% 이상 늘리지 마세요.']);
+  return out;
+}
+function phaseInfo(date){
+  const day=diffDays(date,S.profile.startDate)+1,wk=Math.floor((day-1)/7)+1;
+  if(day<1)return {name:'시작 전',txt:'시작일 이후부터 단계별 안내가 표시돼요.'};
+  if(wk<=2)return {name:`1단계 적응기 (${wk}주차)`,txt:'수영·걷기 중심으로 몸을 깨우는 시기. 슬로우조깅은 "1분 조깅+2분 걷기"×6세트, 근력은 2세트씩 가볍게 시작하세요.'};
+  if(wk<=6)return {name:`2단계 쌓기 (${wk}주차)`,txt:'슬로우조깅 20~30분(걷기 섞기), 근력 2~3세트, 수영 40분으로 천천히 늘려요. 증가폭은 주당 10% 이내.'};
+  if(wk<=12)return {name:`3단계 강화·유지 (${wk}주차)`,txt:'근력 중량을 조금씩 올려 근육을 지키고, 정체가 오면 운동량보다 수면·식단 점검이 먼저예요. 4주마다 하루는 가볍게(디로드).'};
+  return {name:`마무리·재평가 (${wk}주차)`,txt:'90일 결과를 점검하세요. 체중 평균·허리둘레·수행 능력을 비교하고 다음 90일 계획을 세워요.'};
+}
+function weekRows(){
+  const start=S.profile.startDate,keys=Object.keys(S.daily).concat(today()).sort();
+  const last=mondayOf(keys[keys.length-1]);let m=mondayOf(start);const rows=[];
+  while(m<=last&&rows.length<40){
+    const ds=Array.from({length:7},(_,i)=>addDays(m,i)),rs=ds.map(d=>rec(d));
+    const ws=rs.map(r=>r.weight).filter(Boolean),st=rs.map(r=>r.steps).filter(v=>v!=null),dt=rs.map(r=>r.dietOk).filter(v=>v!=null);
+    rows.push({m,avg:ws.length?avg(ws):null,n:ws.length,waist:(S.weekly[m]||{}).waist,steps:st.length?avg(st):null,diet:dt.length?Math.round(avg(dt)/2*100):null});
+    m=addDays(m,7);
+  }
+  rows.forEach((r,i)=>{const pv=rows.slice(0,i).reverse().find(x=>x.avg!=null);r.d=(r.avg!=null&&pv)?r.avg-pv.avg:null;});
+  return rows;
+}
+
+/* ================= 차트 ================= */
+function ticks(min,max,step){const a=[];for(let v=Math.ceil(min/step-1e-9)*step;v<=max+1e-9;v+=step)a.push(+v.toFixed(4));return a;}
+function chart(o){
+  const W=720,H=o.h||300,m={l:46,r:o.R?46:14,t:14,b:32},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=x=>m.l+(x-o.x0)/((o.x1-o.x0)||1)*iw,Y=(a,y)=>m.t+ih-(y-a.min)/((a.max-a.min)||1)*ih;
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}"><clipPath id="${o.id}"><rect x="${m.l}" y="${m.t}" width="${iw}" height="${ih}"/></clipPath>`;
+  ticks(o.L.min,o.L.max,o.L.step).forEach(v=>{const y=Y(o.L,v);s+=`<line class="gl" x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}"/><text class="ax" x="${m.l-6}" y="${y+4}" text-anchor="end" style="fill:${o.L.c||''}">${v}</text>`;});
+  if(o.R)ticks(o.R.min,o.R.max,o.R.step).forEach(v=>{s+=`<text class="ax" x="${W-m.r+6}" y="${Y(o.R,v)+4}" style="fill:${o.R.c}">${v}</text>`;});
+  (o.xt||[]).forEach(t=>{const x=X(t.x);s+=`<line class="gl v" x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t+ih}"/><text class="ax" x="${x}" y="${H-10}" text-anchor="middle">${t.l}</text>`;});
+  s+=`<g clip-path="url(#${o.id})">`;
+  o.layers.forEach(L=>{
+    const ax=L.ax==='R'?o.R:o.L,P=pts=>pts.map(([x,y])=>`${X(x)},${Y(ax,y)}`).join(' ');
+    if(L.k==='band'){s+=`<polygon points="${P(L.up)} ${P(L.lo.slice().reverse())}" fill="${L.c}" opacity=".55"/>`;}
+    else{
+      if(L.k==='line'&&L.pts.length>1)s+=`<polyline fill="none" stroke="${L.c}" stroke-width="${L.w||3}" ${L.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round" stroke-linecap="round" points="${P(L.pts)}"/>`;
+      if(L.k==='dots'||L.dots)L.pts.forEach(([x,y,t])=>{s+=`<circle cx="${X(x)}" cy="${Y(ax,y)}" r="${L.r||4}" fill="${L.c}" opacity="${L.o||1}"><title>${esc(t||'')}</title></circle>`;});
+    }
+  });
+  return s+'</g></svg>';
+}
+const legend=a=>`<div class="legend">${a.map(([c,t,k])=>`<span><i style="background:${c};${k==='dot'?'width:10px;height:10px;border-radius:50%':''}"></i>${t}</span>`).join('')}</div>`;
+function weightChartHTML(){
+  const p=S.profile,W=weights();
+  if(!W.length)return '<div class="empty">체중 기록이 아직 없어요. 위 입력칸에 아침 공복 체중을 넣어 보세요.</div>';
+  const M=ma7(W),X=d=>diffDays(d,p.startDate),lastX=X(W[W.length-1].d);
+  let x0=0,x1=90;if(UI.range==='28'){x1=Math.max(28,lastX+2);x0=x1-28;}
+  const up=x=>p.startWeight-6*x/90,lo=x=>p.startWeight-9*x/90,vals=[up(Math.max(0,x0)),lo(Math.min(90,x1))];
+  W.forEach(q=>{const x=X(q.d);if(x>=x0&&x<=x1)vals.push(q.w);});
+  const mn=Math.floor(Math.min(...vals)-.5),mx=Math.ceil(Math.max(...vals)+.5),step=(mx-mn)>14?2:1;
+  const tick=UI.range==='28'?7:14,xt=[];
+  for(let k=Math.ceil(x0/tick)*tick;k<=x1;k+=tick)xt.push({x:k,l:md(addDays(p.startDate,k))});
+  const bx0=Math.max(0,x0),bx1=Math.min(90,x1),layers=[];
+  if(bx1>bx0){const xs=[bx0,bx1];layers.push({k:'band',c:'#cfe9dc',up:xs.map(x=>[x,up(x)]),lo:xs.map(x=>[x,lo(x)])});}
+  layers.push({k:'dots',c:'#8a9a98',o:.75,r:3.6,pts:W.map(q=>[X(q.d),q.w,`${md(q.d)} 일간 ${q.w}kg`])});
+  layers.push({k:'line',c:'#0e6b63',w:3.6,pts:M.map(q=>[X(q.d),q.w,`${md(q.d)} 7일 평균 ${num(q.w)}kg`]),dots:true,r:2.5});
+  return chart({id:'cw',label:'체중 일간 기록과 7일 이동평균',x0,x1,L:{min:mn,max:mx,step},xt,layers})+
+    legend([['#8a9a98','일간 원데이터','dot'],['#0e6b63','7일 이동평균'],['#cfe9dc',`90일 목표 구간(−6~−9kg)`]]);
+}
+function weekChartHTML(){
+  const rows=weekRows(),p=S.profile,X=m=>diffDays(m,p.startDate)+3;
+  const wr=rows.filter(r=>r.avg!=null),ww=rows.filter(r=>r.waist!=null);
+  if(!wr.length&&!ww.length)return '<div class="empty">주간 데이터가 쌓이면 표시돼요.</div>';
+  const xs=rows.map(r=>X(r.m));const x0=Math.min(0,xs[0]-3),x1=Math.max(28,xs[xs.length-1]+4);
+  const nice=(a,pad)=>{const mn=Math.floor(Math.min(...a)-pad),mx=Math.ceil(Math.max(...a)+pad);return {min:mn,max:mx,step:(mx-mn)>10?2:1};};
+  const L=wr.length?nice(wr.map(r=>r.avg),.5):{min:0,max:1,step:1};
+  L.c='#0e6b63';
+  const R=ww.length?nice(ww.map(r=>r.waist),.5):null;if(R)R.c='#c2571a';
+  const xt=[];for(let k=Math.ceil(x0/7)*7;k<=x1;k+=14)xt.push({x:k,l:md(addDays(p.startDate,k))});
+  const layers=[];
+  if(wr.length)layers.push({k:'line',c:'#0e6b63',w:3.4,dots:true,r:4.5,pts:wr.map(r=>[X(r.m),r.avg,`${md(r.m)}주 평균 ${num(r.avg)}kg`])});
+  if(R&&ww.length)layers.push({k:'line',ax:'R',c:'#c2571a',w:3,dots:true,r:4.5,dash:true,pts:ww.map(r=>[X(r.m),r.waist,`${md(r.m)}주 허리 ${num(r.waist)}cm`])});
+  return chart({id:'cx',label:'주간 평균 체중과 허리둘레',x0,x1,L,R,xt,layers})+legend([['#0e6b63','주간 평균 체중(kg, 왼쪽)'],['#c2571a','허리둘레(cm, 오른쪽)']]);
+}
+
+/* ================= HTML 조각 ================= */
+const bar=(pct,cls='')=>`<div class="bar"><i class="${cls}" style="width:${clamp(pct,0,100)}%"></i></div>`;
+function seg(path,cur,opts,t='n'){return `<div class="seg">${opts.map(([v,l])=>`<button type="button" class="${cur===v?'on':''}" data-act="seg" data-set="${path}" data-val="${v}" data-t="${t}">${l}</button>`).join('')}</div>`;}
+const SC15=[[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']];
+const SC05=[[0,'0'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5']];
+
+function dateBarHTML(){
+  const isT=UI.date===today();
+  return `<button type="button" data-act="dprev" aria-label="이전 날">‹</button>
+    <input type="date" id="datepick" value="${UI.date}" aria-label="기록 날짜">
+    <button type="button" data-act="dnext" aria-label="다음 날">›</button>
+    ${isT?'':'<button type="button" data-act="dtoday">오늘</button>'}`;
+}
+function summaryHTML(){
+  const p=S.profile,W=weights(),M=ma7(W),t=trendInfo(),date=UI.date,isT=date===today(),r=rec(date);
+  const latest=W.length?W[W.length-1]:null,curMA=M.length?M[M.length-1].w:null,base=curMA??p.startWeight;
+  const mLo=p.startWeight-9,mHi=p.startWeight-6,loss=p.startWeight-base,total=p.startWeight-p.goalWeight;
+  const day=diffDays(date,p.startDate)+1,endD=addDays(p.startDate,89);
+  const label=isT?'오늘':`${md(date)}(${DOW[parse(date).getDay()]})`;
+  const T=totals(date),ws=r.workouts||[],plan=PLAN[parse(date).getDay()],[bt,btxt]=rateBadge(t?t.rate:null);
+  const mid=(mLo+mHi)/2,pct1=clamp(loss/(p.startWeight-mid)*100,0,100),pct2=clamp(loss/total*100,0,100);
+  let wstat;
+  if(ws.length)wstat=['good',`✅ 완료 · ${ws.map(w=>TYPES[w.t].n).filter((v,i,a)=>a.indexOf(v)===i).join('·')} ${ws.reduce((a,w)=>a+(+w.min||0),0)}분`];
+  else if(r.rest)wstat=['info','😌 계획된 휴식일'];
+  else wstat=['warn',`⬜ 아직 · 계획: ${plan.short}`];
+  const kcalCls=T.k>p.kcal+150?'bad':T.k>p.kcal?'warn':'';
+  let trendMsg='체중을 3일 이상 기록하면 주간 추세를 계산해요.';
+  if(t){
+    const dev=latest.w-t.cur;
+    trendMsg=`7일 평균 <b>${num(t.cur)}kg</b>${t.prev!=null?` (전주 ${num(t.prev)}kg → <b>${sgn(-t.rate,2)}kg/주</b>)`:''}. `+
+      (Math.abs(dev)>=1?`가장 최근 기록(${num(latest.w)}kg)은 평균보다 ${sgn(dev)}kg 차이예요. 하루 1kg 안팎의 변동은 대부분 <b>수분·나트륨·글리코겐·장 속 내용물</b> 때문입니다. 체지방 1kg은 약 7,700kcal라서 하루 만에 늘거나 줄지 않아요. `:'')+
+      '일간 숫자보다 <b>7일 평균의 방향</b>을 보세요.';
+  }
+  return `<div class="grid">
+    <div class="card"><span class="lbl">현재 체중</span><span class="big">${latest?num(latest.w):'–'}<small> kg</small></span><span class="sub">7일 평균 ${num(curMA)}kg · 시작 대비 ${sgn(-loss)}kg</span></div>
+    <div class="card"><span class="lbl">90일 1차 목표 (−6~−9kg)</span><span class="big">${num(mLo,0)}~${num(mHi,0)}<small> kg</small></span>${bar(pct1,'good')}<span class="sub">Day ${clamp(day,0,999)}/90 · ~${md(endD)} · 중간값 대비 ${Math.round(pct1)}%</span></div>
+    <div class="card"><span class="lbl">최종 ${p.goalWeight}kg까지</span><span class="big">${num(Math.max(0,base-p.goalWeight))}<small> kg 남음</small></span>${bar(pct2)}<span class="sub">전체 ${total}kg 중 ${Math.round(pct2)}% 달성</span></div>
+    <div class="card"><span class="lbl">주간 평균 체중 변화</span><span class="big">${t&&t.rate!=null?sgn(-t.rate,2):'–'}<small> kg/주</small></span><span class="badge ${bt}">${btxt}</span><span class="sub">목표 속도: 주 0.5~0.7kg 감량</span></div>
+    <div class="card"><span class="lbl">${label} 칼로리</span><span class="big">${comma(T.k)}<small> / ${comma(p.kcal)} kcal</small></span>${bar(T.k/p.kcal*100,kcalCls)}<span class="sub">단백질 ${Math.round(T.p)} / ${p.protein}g</span>${bar(T.p/p.protein*100,'good')}</div>
+    <div class="card"><span class="lbl">${label} 걸음 수</span><span class="big">${comma(r.steps||0)}<small> / ${comma(p.steps)}보</small></span>${bar((r.steps||0)/p.steps*100,(r.steps||0)>=p.steps?'good':'')}<span class="sub">물 ${num((r.water||0)*.25,2)} / ${p.water}L</span></div>
+    <div class="card"><span class="lbl">${label} 운동</span><span class="badge ${wstat[0]}" style="font-size:1rem;padding:6px 14px">${wstat[1]}</span><button type="button" class="btn sec sm" data-act="tab" data-val="workout" style="margin-top:6px">운동 기록하기</button></div>
+  </div>
+  <div class="card" style="margin-top:0"><div class="note info" style="margin:0">💡 <div><b>체중 추세 읽는 법</b> — ${trendMsg}</div></div></div>`;
+}
+function navHTML(){
+  return [['workout','🏃 운동·루틴'],['diet','🍚 식단·영양'],['trend','📈 기록·추세'],['data','⚙️ 설정·데이터']]
+    .map(([k,l])=>`<button type="button" class="${UI.tab===k?'on':''}" data-act="tab" data-val="${k}">${l}</button>`).join('');
+}
+
+/* ---- 운동 탭 ---- */
+function workoutTabHTML(){
+  const date=UI.date,r=rec(date),ws=r.workouts,st=weekWorkoutStats(date),ph=phaseInfo(date),adv=condAdvice(date);
+  const dowToday=parse(date).getDay();
+  const tableRows=Object.keys(TYPES).map(k=>{const b=st.by[k],a=b.int.length?avg(b.int):null;
+    return `<tr><td>${TYPES[k].i} ${TYPES[k].n}</td><td><b>${b.n}</b> / ${WEEK_TARGET[k]}회</td><td>${b.min}분</td><td>${a==null?'–':INT_LABEL[Math.round(a)]}</td></tr>`;}).join('');
+  const weekGrid=st.ds.map(d=>{const rr=rec(d),pl=PLAN[parse(d).getDay()],done=rr.workouts.length?rr.workouts.map(w=>TYPES[w.t].i).join(''):(rr.rest?'😌':'');
+    return `<div class="${d===date?'today':''}"><b>${DOW[parse(d).getDay()]} ${md(d).split('/')[1]}</b><span>${pl.short}</span><span style="font-size:1.2rem">${done||'·'}</span><span class="hint">${rr.steps?comma(rr.steps):''}</span></div>`;}).join('');
+  const weekGridOrdered=weekGrid;
+  const hardWarn=st.hard>=3?`<div class="note warn">⚠️ 이번 주 "힘들게" 운동이 ${st.hard}회예요. 주 2회 이내로 줄이고 나머지는 가볍게·보통으로 하세요.</div>`:'';
+  return `
+  <section class="card"><h2>🩺 오늘 컨디션 체크 <span class="hint">(${md(date)})</span></h2>
+    <div class="cols">
+      <div><p class="lbl">피로도 (1 개운 ~ 5 매우 피곤)</p>${seg('daily.fatigue',r.fatigue,SC15)}</div>
+      <div><p class="lbl">무릎 통증 (0 없음 ~ 5 심함)</p>${seg('daily.pk',r.pk??-1,SC05)}</div>
+      <div><p class="lbl">어깨 통증</p>${seg('daily.ps',r.ps??-1,SC05)}</div>
+      <div><p class="lbl">허리 통증</p>${seg('daily.pb',r.pb??-1,SC05)}</div>
+    </div>
+    <p class="hint" style="margin-top:6px">통증: 0 없음 · 1~2 가벼움 · 3 불편 · 4~5 심함</p>
+    ${adv.map(([t,x])=>`<div class="note ${t}">${t==='good'?'✅':t==='bad'?'🛑':t==='warn'?'⚠️':'💡'}<div>${x}</div></div>`).join('')}
+  </section>
+
+  <section class="card"><h2>📝 운동·활동 기록 <span class="hint">(${md(date)})</span></h2>
+    <div class="row">
+      <label>종목<select id="w-type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}">${v.i} ${v.n}</option>`).join('')}</select></label>
+      <label>시간(분)<input id="w-min" type="number" inputmode="numeric" min="1" max="400" placeholder="40"></label>
+      <label>강도<select id="w-int"><option value="1">1 가볍게</option><option value="2" selected>2 보통</option><option value="3">3 힘들게</option></select></label>
+      <label style="flex:2 1 200px">메모(거리·세트 등)<input id="w-note" type="text" placeholder="예: 자유형 600m / 스쿼트 3×12"></label>
+      <button type="button" class="btn" data-act="addw">추가</button>
+    </div>
+    ${ws.length?`<div>${ws.map((w,i)=>`<div class="meal"><span>${TYPES[w.t].i} <b>${TYPES[w.t].n}</b> ${w.min}분 · ${INT_LABEL[w.int]||''}${w.note?` · ${esc(w.note)}`:''}</span><button type="button" data-act="delw" data-i="${i}" aria-label="삭제">✕</button></div>`).join('')}</div>`:'<p class="hint">아직 기록이 없어요.</p>'}
+    <div class="row" style="margin-top:12px">
+      <label>일상 걸음 수 (목표 ${comma(S.profile.steps)})<input type="number" inputmode="numeric" min="0" step="100" data-set="daily.steps" data-t="n" value="${r.steps??''}" placeholder="8000"></label>
+      <button type="button" class="btn sec" data-act="rest">${r.rest?'✔ 휴식일 해제':'😌 오늘은 휴식일로 체크'}</button>
+    </div>
+  </section>
+
+  <section class="card"><h2>📊 이번 주 요약 <span class="hint">(${md(st.ds[0])}~${md(st.ds[6])})</span></h2>
+    <div class="grid" style="margin-top:0">
+      <div class="card"><span class="lbl">운동한 날</span><span class="big">${st.days}<small> / 7일</small></span></div>
+      <div class="card"><span class="lbl">총 운동 시간</span><span class="big">${st.tot}<small> 분</small></span><span class="sub">권장 주 150분 이상</span></div>
+      <div class="card"><span class="lbl">평균 걸음 수</span><span class="big">${comma(avg(st.ds.map(d=>rec(d).steps).filter(v=>v!=null))||0)}<small> 보</small></span></div>
+    </div>
+    ${hardWarn}
+    <div class="tablewrap"><table><thead><tr><th>종목</th><th>횟수/목표</th><th>시간</th><th>평균 강도</th></tr></thead><tbody>${tableRows}</tbody></table></div>
+    <h3>주간 한눈에 보기 (계획 → 실제)</h3>
+    <div class="week">${weekGridOrdered}</div>
+  </section>
+
+  <section class="card"><h2>🗓️ 추천 주간 루틴</h2>
+    <div class="note info">📍 <div><b>${ph.name}</b><br>${ph.txt}</div></div>
+    <div class="tablewrap"><table><thead><tr><th>요일</th><th>추천 활동</th></tr></thead><tbody>
+      ${[1,2,3,4,5,6,0].map(i=>`<tr class="${i===dowToday?'sel':''}"><td><b>${DOW[i]}</b></td><td style="text-align:left">${PLAN[i].txt}</td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="cols" style="margin-top:14px">
+      <div class="tip"><h4>🦵 무릎·관절 보호</h4><ul><li>조깅은 연속 이틀 금지 — 다음 날은 수영·걷기</li><li>푹신한 러닝화, 보폭은 작게 · 발바닥 전체로 착지</li><li>계단 내려가기·깊은 스쿼트 피하기</li></ul></div>
+      <div class="tip"><h4>💪 근손실 방지</h4><ul><li>근력 주 2회, 큰 근육(하체·등·가슴) 중심</li><li>매 끼 단백질 25~35g, 운동 후 2시간 이내 섭취</li><li>수면 7시간 이상, 감량 속도는 주 1kg 이하</li></ul></div>
+      <div class="tip"><h4>⛳ 골프 · 🏊 수영 팁</h4><ul><li>골프: 스윙 전 허리·어깨 가동 5분, 걷기 라운드는 보너스 활동</li><li>수영: 어깨가 뻐근하면 킥판·배영으로 전환</li><li>주 1~2일은 완전 휴식도 훈련의 일부</li></ul></div>
+    </div>
+  </section>`;
+}
+
+/* ---- 식단 탭 ---- */
+function macroRow(name,v,t,unit,cls=''){const left=t-v;return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;flex-wrap:wrap"><b>${name}</b><span>${comma(v)} / ${comma(t)}${unit} <span class="hint">(${left>=0?`${comma(left)}${unit} 남음`:`${comma(-left)}${unit} 초과`})</span></span></div>${bar(v/t*100,cls)}</div>`;}
+function dietTabHTML(){
+  const date=UI.date,p=S.profile,r=rec(date),T=totals(date),g=kcalGuide(),sc=dayScore(date),cups=Math.round(p.water/.25);
+  const groups=[...new Set(FOODS.map(f=>f.g))];
+  const mealList=MEALS.map(m=>{const items=r.meals.map((x,i)=>({...x,i})).filter(x=>x.m===m);if(!items.length)return '';
+    const s=items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p}),{k:0,p:0});
+    return `<div class="mealhead"><span>${m}</span><span class="hint">${comma(s.k)}kcal · 단백질 ${Math.round(s.p)}g</span></div>${items.map(x=>`<div class="meal"><span>${esc(x.n)} <span class="hint">${x.k}kcal · P${x.p} F${x.f} C${x.c}</span></span><button type="button" data-act="delm" data-i="${x.i}" aria-label="삭제">✕</button></div>`).join('')}`;}).join('');
+  const scoreBlock=sc?`<div class="note ${sc.score>=80?'good':sc.score>=60?'warn':'info'}">${sc.score>=80?'✅':sc.score>=60?'🟡':'💡'}<div><b>${date===today()?'오늘':md(date)} 점수 ${sc.score}점</b> — ${sc.score>=80?'80점 이상! 충분히 잘하고 있어요.':sc.score>=60?'조금 부족해요. 다음 끼니·저녁 걷기·물로 80점에 가까이 가 보세요.':'괜찮아요. 하루로 결정되지 않아요. 다음 끼니부터 가볍게 복귀하면 됩니다.'}<br><span class="hint">${sc.det.map(([n,a,m])=>`${n} ${a}/${m}`).join(' · ')}</span></div></div>`:'';
+  return `
+  <section class="card"><h2>🍽️ ${date===today()?'오늘':md(date)} 섭취 현황</h2>
+    ${macroRow('칼로리',T.k,p.kcal,'kcal',T.k>p.kcal+150?'bad':T.k>p.kcal?'warn':'')}
+    ${macroRow('단백질',T.p,p.protein,'g','good')}
+    ${macroRow('탄수화물',T.c,p.carb,'g',T.c>p.carb*1.15?'warn':'')}
+    ${macroRow('지방',T.f,p.fat,'g',T.f>p.fat*1.2?'warn':'')}
+    ${scoreBlock}
+  </section>
+
+  <section class="card"><h2>➕ 식사 기록</h2>
+    <div class="row">
+      <div style="flex:1 1 260px"><p class="lbl">끼니</p><div class="seg">${MEALS.map(m=>`<button type="button" class="${UI.meal===m?'on':''}" data-act="meal" data-val="${m}">${m}</button>`).join('')}</div></div>
+      <div style="flex:1 1 220px"><p class="lbl">분량 배수</p><div class="seg">${[.5,1,1.5,2].map(x=>`<button type="button" class="${UI.mult===x?'on':''}" data-act="mult" data-val="${x}">×${x}</button>`).join('')}</div></div>
+    </div>
+    ${groups.map(gr=>`<h3>${gr}</h3><div class="chips">${FOODS.filter(f=>f.g===gr).map(f=>`<button type="button" data-act="food" data-id="${f.id}">${f.n} <span class="hint">&nbsp;${f.k}kcal</span></button>`).join('')}</div>`).join('')}
+    <h3>직접 입력</h3>
+    <div class="row">
+      <label style="flex:2 1 180px">음식 이름<input id="c-n" type="text" placeholder="예: 회사 구내식당 백반"></label>
+      <label>kcal<input id="c-k" type="number" inputmode="numeric" min="0"></label>
+      <label>단백질 g<input id="c-p" type="number" inputmode="decimal" min="0"></label>
+      <label>지방 g<input id="c-f" type="number" inputmode="decimal" min="0"></label>
+      <label>탄수화물 g<input id="c-c" type="number" inputmode="decimal" min="0"></label>
+      <button type="button" class="btn" data-act="addcustom">추가</button>
+    </div>
+    ${mealList||'<p class="hint">아직 기록한 식사가 없어요. 위 버튼을 눌러 간편하게 추가하세요.</p>'}
+  </section>
+
+  <section class="card"><h2>💧 물 섭취 체크 <span class="hint">(1컵 = 250ml · 목표 ${p.water}L)</span></h2>
+    <div class="cups">${Array.from({length:cups},(_,i)=>`<button type="button" class="${(r.water||0)>i?'on':''}" data-act="cup" data-n="${i+1}" aria-label="${i+1}컵">💧</button>`).join('')}</div>
+    <p class="sub" style="margin-top:6px">현재 ${num((r.water||0)*.25,2)}L / ${p.water}L (권장 1.5~2.2L). 운동·골프 날은 조금 더 드세요.</p>
+  </section>
+
+  <section class="card"><h2>⚖️ 칼로리 조절 가이드</h2>
+    <div class="note ${g.tone}">${g.tone==='good'?'✅':g.tone==='warn'?'⚠️':'💡'}<div><b>${g.title}</b><br>${g.detail}</div></div>
+    ${g.delta!==0?`<button type="button" class="btn sec" data-act="applykcal" data-d="${g.delta}">목표 ${comma(p.kcal)} → ${comma(p.kcal+g.delta)} kcal 적용</button>`:''}
+    <p class="hint" style="margin-top:8px">기준: 최근 7일 평균 vs 전주 7일 평균(각 3일 이상 기록) · 정체 → −100~150kcal / 너무 빠름·피로·수면 부족·통증 → +150~200kcal. 하한 1,700kcal.${g.adh!=null?` 최근 식단 준수율 ${g.adh}%.`:''}</p>
+  </section>
+
+  <section class="card"><h2>🥢 일반백반 실전 팁</h2>
+    <div class="cols">
+      <div class="tip"><h4>🍚 공기 분량</h4><ul><li>밥은 <b>2/3공기(약 140g, 200kcal)</b>로 시작</li><li>먹기 전 숟가락 3~4번 덜어내기</li><li>1공기(300kcal)에서 1/3만 줄여도 하루 100~200kcal 절약</li></ul></div>
+      <div class="tip"><h4>🥣 국물 제한</h4><ul><li>건더기 위주로 먹고 <b>국물은 절반 이상 남기기</b></li><li>국물 한 그릇에 나트륨 1,000~1,500mg → 다음 날 수분 +0.5~1kg 가능</li><li>김치·젓갈·장아찌는 한 젓가락씩</li></ul></div>
+      <div class="tip"><h4>🍗 고단백 반찬</h4><ul><li>끼니마다 손바닥 크기 단백질(생선·두부·계란·살코기, 20~30g)</li><li>먹는 순서: 채소 → 단백질 → 밥</li><li>조리법은 구이·찜·부침 > 튀김·양념볶음</li></ul></div>
+      <div class="tip"><h4>🥛 고단백 간식</h4><ul><li>그릭요거트, 삶은 계란, 무가당 두유</li><li>프로틴 쉐이크, 닭가슴살, 아몬드 한 줌</li><li>운동 후 2시간 안에 단백질 25g 이상</li></ul></div>
+      <div class="tip"><h4>🍽️ 외식·골프 후 "80점 복귀"</h4><ul><li>한 끼 과식은 <b>다음 끼니부터</b> 복귀 — 굶어서 만회 ❌</li><li>80점 기준: 단백질 90%↑ · 칼로리 목표 −300~+150 · 물 1.5L↑ · 걸음 목표 근접</li><li>골프 당일: 라운드 전 계란+바나나, 그늘집은 두부·계란·과일, 술은 1잔 이하</li><li>다음 날 체중 +1~2kg은 수분·글리코겐 — 3~4일 내 정상화</li></ul></div>
+      <div class="tip"><h4>📌 영양 목표</h4><ul><li>칼로리 ${comma(p.kcal)}kcal (유지 약 ${comma(p.maint)})</li><li>단백질 ${p.protein}g · 지방 ${p.fat}g · 탄수화물 ${p.carb}g</li><li>목표 수정은 <b>설정·데이터</b> 탭에서 자동 재계산</li></ul></div>
+    </div>
+  </section>`;
+}
+
+/* ---- 기록·추세 탭 ---- */
+function prevMonthVal(key,field){const ks=Object.keys(S.monthly).filter(k=>k<key).sort();for(let i=ks.length-1;i>=0;i--){const v=S.monthly[ks[i]][field];if(v!=null&&v!=='')return v;}return null;}
+function trendTabHTML(){
+  const date=UI.date,r=rec(date),wk=mondayOf(date),wr=S.weekly[wk]||{},mk_=date.slice(0,7),mr=S.monthly[mk_]||{};
+  const W=weights(),M=ma7(W),cur=M.find(q=>q.d===date),dev=r.weight&&cur?r.weight-cur.w:null;
+  const pw=Object.keys(S.weekly).filter(k=>k<wk&&S.weekly[k].waist!=null).sort().pop();
+  const rows=weekRows().slice(-13).reverse();
+  const last14=Array.from({length:14},(_,i)=>addDays(date,-i));
+  const mrow=(f,l,u)=>{const pv=prevMonthVal(mk_,f);return `<label>${l}<input type="number" inputmode="numeric" min="0" data-set="month.${f}" data-t="n" value="${mr[f]??''}" placeholder="${u}"><span class="hint">${pv!=null?`지난 기록 ${pv}${u}`:'&nbsp;'}</span></label>`;};
+  return `
+  <section class="card"><h2>📅 매일 기록 <span class="hint">(${md(date)} ${DOW[parse(date).getDay()]}요일)</span></h2>
+    <div class="row">
+      <label>아침 공복 체중 (kg)<input type="number" inputmode="decimal" step="0.1" min="30" max="250" data-set="daily.weight" data-t="n" value="${r.weight??''}" placeholder="예: 97.4"></label>
+      <label>걸음 수<input type="number" inputmode="numeric" step="100" min="0" data-set="daily.steps" data-t="n" value="${r.steps??''}" placeholder="8000"></label>
+    </div>
+    ${dev!=null&&Math.abs(dev)>=0.8?`<div class="note ${dev>0?'warn':'info'}">💡<div>오늘 체중은 7일 평균보다 <b>${sgn(dev)}kg</b>. 하루 변동은 <b>나트륨·수분·글리코겐·식사량·배변</b> 영향이 커서 체지방 변화와 다릅니다. 평균선을 믿으세요.</div></div>`:''}
+    <div class="cols">
+      <div><p class="lbl">식단 준수</p>${seg('daily.dietOk',r.dietOk,[[0,'😕 아쉬움'],[1,'🙂 보통'],[2,'😄 잘 지킴']])}</div>
+      <div><p class="lbl">수면의 질 (1~5)</p>${seg('daily.sleep',r.sleep,SC15)}</div>
+      <div><p class="lbl">활력 (1~5)</p>${seg('daily.energy',r.energy,SC15)}</div>
+    </div>
+    <div class="row" style="margin-top:12px"><label style="flex:1 1 100%">메모<input type="text" data-set="daily.memo" value="${esc(r.memo||'')}" placeholder="예: 회식, 늦은 야식, 잠을 설침"></label></div>
+  </section>
+
+  <section class="card"><h2>📈 체중 추세</h2>
+    <div class="row" style="justify-content:flex-end;margin:0"><div class="seg" style="max-width:260px;width:100%">
+      <button type="button" class="${UI.range==='28'?'on':''}" data-act="range" data-val="28">최근 4주</button>
+      <button type="button" class="${UI.range==='90'?'on':''}" data-act="range" data-val="90">전체 90일</button></div></div>
+    ${weightChartHTML()}
+    <h3 style="margin-top:20px">주간 평균 체중 + 허리둘레</h3>
+    ${weekChartHTML()}
+  </section>
+
+  <section class="card"><h2>🗂️ 주간 요약표 <span class="hint">(최근 13주)</span></h2>
+    <div class="tablewrap"><table><thead><tr><th>주 시작</th><th>평균 체중</th><th>전주 대비</th><th>허리(cm)</th><th>평균 걸음</th><th>식단 준수</th></tr></thead><tbody>
+    ${rows.map(w=>`<tr class="${w.m===wk?'sel':''}"><td>${md(w.m)}</td><td>${w.avg!=null?`<b>${num(w.avg)}</b> <span class="hint">(${w.n}회)</span>`:'–'}</td><td>${w.d!=null?sgn(w.d,2):'–'}</td><td>${num(w.waist)}</td><td>${w.steps!=null?comma(w.steps):'–'}</td><td>${w.diet!=null?w.diet+'%':'–'}</td></tr>`).join('')}
+    </tbody></table></div>
+  </section>
+
+  <section class="card"><h2>📏 주 1회: 허리둘레 <span class="hint">(${md(wk)} 주)</span></h2>
+    <div class="row"><label>허리둘레 (cm, 배꼽 높이·숨 내쉰 상태)<input type="number" inputmode="decimal" step="0.1" min="40" max="200" data-set="week.waist" data-t="n" value="${wr.waist??''}" placeholder="예: 102.5"></label>
+    <div class="sub" style="flex:1 1 200px">${pw?`지난 기록 ${md(pw)}: ${num(S.weekly[pw].waist)}cm${wr.waist!=null?` → ${sgn(wr.waist-S.weekly[pw].waist)}cm`:''}`:'첫 기록이에요.'}</div></div>
+  </section>
+
+  <section class="card"><h2>📸 월 1회: 눈바디·수행 능력 <span class="hint">(${mk_.replace('-','년 ')}월)</span></h2>
+    <div class="row">${mrow('swim','쉬지 않고 수영','m')}${mrow('jog','쉬지 않고 슬로우조깅','분')}${mrow('sit','30초 의자 앉았다 일어서기','회')}${mrow('plank','플랭크','초')}</div>
+    <label style="display:block"><span class="lbl">눈바디 메모 (거울·옷 핏·계단 오를 때 느낌)</span><textarea data-set="month.note" placeholder="예: 바지 허리가 헐렁해짐, 계단 오를 때 숨이 덜 참">${esc(mr.note||'')}</textarea></label>
+    <div class="thumbs">${(mr.photos||[]).map((s,i)=>`<div><img src="${s}" alt="변화 사진 ${i+1}" data-act="zoom" data-i="${i}"><button type="button" data-act="delph" data-i="${i}" aria-label="사진 삭제">✕</button></div>`).join('')}</div>
+    <label class="btn sec" style="cursor:pointer">📷 사진 추가<input id="ph" type="file" accept="image/*" hidden></label>
+    <p class="hint" style="margin-top:6px">사진은 이 기기 브라우저에만 저장되며 자동으로 작게 줄여집니다. (월 최대 3장)</p>
+  </section>
+
+  <section class="card"><h2>📋 최근 14일 원데이터</h2>
+    <div class="tablewrap"><table><thead><tr><th>날짜</th><th>체중</th><th>7일평균</th><th>걸음</th><th>식단</th><th>수면</th><th>활력</th></tr></thead><tbody>
+    ${last14.map(d=>{const x=rec(d),q=M.find(q=>q.d===d);return `<tr class="${d===date?'sel':''}" data-act="goto" data-d="${d}" style="cursor:pointer"><td>${md(d)}(${DOW[parse(d).getDay()]})</td><td>${num(x.weight)}</td><td>${q?num(q.w):'–'}</td><td>${x.steps!=null?comma(x.steps):'–'}</td><td>${x.dietOk!=null?['😕','🙂','😄'][x.dietOk]:'–'}</td><td>${x.sleep??'–'}</td><td>${x.energy??'–'}</td></tr>`;}).join('')}
+    </tbody></table></div><p class="hint" style="margin-top:6px">행을 누르면 해당 날짜로 이동해요.</p>
+  </section>
+
+  <section class="card"><h2>🔎 체중이 들쭉날쭉한 이유</h2>
+    <div class="cols">
+      <div class="tip"><h4>🧂 나트륨</h4><p>짠 음식 한 번에 몸이 수분을 붙잡아 하루 +0.5~1.5kg. 보통 2~3일이면 빠집니다.</p></div>
+      <div class="tip"><h4>💧 수분·배변</h4><p>물을 많이 마시거나 배변이 안 되면 숫자가 올라가요. 지방이 늘어난 것이 아닙니다.</p></div>
+      <div class="tip"><h4>🍞 글리코겐</h4><p>탄수화물 1g은 물 약 3g과 저장돼요. 운동·골프 후 밥을 먹으면 일시적으로 +1kg 이상 가능합니다.</p></div>
+      <div class="tip"><h4>🍽️ 식사량·시간</h4><p>전날 식사량·야식은 아침 체중에 영향. 체지방 1kg = 약 7,700kcal라서 하루에는 불가능한 변화예요.</p></div>
+    </div>
+    <div class="note info">💡<div><b>보는 순서</b> ① 7일 이동평균 방향 ② 주간 평균 변화(0.5~0.7kg) ③ 허리둘레 ④ 옷 핏·수행 능력. 체중이 멈춰도 허리둘레가 줄면 체지방은 줄고 있는 거예요.</div></div>
+  </section>`;
+}
+
+/* ---- 설정 탭 ---- */
+function dataTabHTML(){
+  const p=S.profile,W=weights(),w=W.length?W[W.length-1].w:p.startWeight,c=calcTargets(p,w),bmi=w/((p.height/100)**2);
+  const f=(k,l,step='1',extra='')=>`<label>${l}<input type="number" inputmode="decimal" step="${step}" data-set="profile.${k}" data-t="n" value="${p[k]}" ${extra}></label>`;
+  return `
+  <section class="card"><h2>🎯 프로필·목표 설정</h2>
+    <div class="row">${f('age','나이')}<label>성별<select data-set="profile.sex"><option value="male" ${p.sex==='male'?'selected':''}>남성</option><option value="female" ${p.sex==='female'?'selected':''}>여성</option></select></label>${f('height','신장(cm)')}${f('startWeight','시작 체중(kg)','0.1')}${f('goalWeight','최종 목표(kg)','0.1')}
+      <label>시작일<input type="date" data-set="profile.startDate" value="${p.startDate}"></label></div>
+    <div class="row"><label>활동량<select data-set="profile.activity" data-t="n"><option value="1.3" ${p.activity==1.3?'selected':''}>낮음 ×1.3</option><option value="1.4" ${p.activity==1.4?'selected':''}>보통 ×1.4 (주 5일 사무직+운동)</option><option value="1.5" ${p.activity==1.5?'selected':''}>많음 ×1.5</option></select></label>
+      <label>하루 감량폭<select data-set="profile.deficit" data-t="n"><option value="400" ${p.deficit==400?'selected':''}>−400 kcal (여유)</option><option value="500" ${p.deficit==500?'selected':''}>−500 kcal</option><option value="600" ${p.deficit==600?'selected':''}>−600 kcal (권장)</option><option value="700" ${p.deficit==700?'selected':''}>−700 kcal (빠름)</option></select></label>
+      ${f('steps','걸음 목표(보)','500')}${f('water','물 목표(L)','0.1')}</div>
+    <div class="note info">📐<div>BMI <b>${num(bmi)}</b> · 기초대사량 약 <b>${comma(c.bmr)}</b> kcal · 유지 칼로리 약 <b>${comma(c.maint)}</b> kcal<br>자동 계산 결과 → 칼로리 <b>${comma(c.kcal)}</b> (예상 감량 주 ${num(Math.min(p.deficit,c.maint-c.kcal)*7/7700,2)}kg) · 단백질 ${c.protein}g · 지방 ${c.fat}g · 탄수화물 ${c.carb}g (현재 체중 ${num(w)}kg 기준)</div></div>
+    <div class="row">${f('kcal','목표 칼로리(kcal)','10')}${f('protein','단백질(g)')}${f('fat','지방(g)')}${f('carb','탄수화물(g)')}${f('maint','유지 칼로리','10')}</div>
+    <button type="button" class="btn" data-act="autocalc">🔄 위 값으로 권장 목표 자동 재계산</button>
+    <p class="hint" style="margin-top:8px">단백질 = 체중×1.4g, 지방 = 칼로리의 27%, 탄수화물 = 나머지. 칼로리 하한은 1,700kcal입니다.</p>
+  </section>
+
+  <section class="card"><h2>💾 데이터 관리</h2>
+    <p class="sub" style="margin-bottom:10px">모든 기록은 이 브라우저(localStorage)에 자동 저장돼요. 기기를 바꾸거나 브라우저 데이터를 지우기 전에는 꼭 내보내기를 해 두세요.</p>
+    <div class="row">
+      <button type="button" class="btn" data-act="export">⬇️ JSON 내보내기</button>
+      <label class="btn sec" style="cursor:pointer;flex:0 0 auto">⬆️ JSON 불러오기<input id="imp" type="file" accept="application/json,.json" hidden></label>
+      <button type="button" class="btn sec" data-act="resetsample">🧪 샘플 데이터로 되돌리기</button>
+      <button type="button" class="btn danger" data-act="resetall">🗑️ 모두 지우고 새로 시작</button>
+    </div>
+  </section>`;
+}
+
+function contentHTML(){return ({workout:workoutTabHTML,diet:dietTabHTML,trend:trendTabHTML,data:dataTabHTML})[UI.tab]();}
+function render(){
+  const y=scrollY;
+  $('#datebar').innerHTML=dateBarHTML();$('#summary').innerHTML=summaryHTML();$('#nav').innerHTML=navHTML();$('#content').innerHTML=contentHTML();
+  dirty=false;scrollTo(0,y);
+}
+
+/* ================= 값 읽기/쓰기 ================= */
+function getVal(path){const [sc,k]=path.split('.');
+  if(sc==='daily')return rec(UI.date)[k];
+  if(sc==='week')return (S.weekly[mondayOf(UI.date)]||{})[k];
+  if(sc==='month')return (S.monthly[UI.date.slice(0,7)]||{})[k];
+  return S.profile[k];}
+function setVal(path,v){
+  const [sc,k]=path.split('.');const empty=v===null||v===undefined||v==='';
+  if(sc==='daily'){const r=dayRec(UI.date);if(empty)delete r[k];else r[k]=v;}
+  else if(sc==='week'){const key=mondayOf(UI.date);const o=S.weekly[key]||(S.weekly[key]={});if(empty)delete o[k];else o[k]=v;}
+  else if(sc==='month'){const key=UI.date.slice(0,7);const o=S.monthly[key]||(S.monthly[key]={});if(empty)delete o[k];else o[k]=v;}
+  else{if(!empty)S.profile[k]=v;}
+  save();
+}
+
+/* ================= 이벤트 ================= */
+function readPhoto(file,cb){
+  const fr=new FileReader();
+  fr.onload=()=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,640/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72));};img.onerror=()=>toast('이미지를 읽지 못했어요.');img.src=fr.result;};
+  fr.readAsDataURL(file);
+}
+function exportJSON(){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  a.download=`fatloss90_${today()}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500);toast('내보내기 완료');
+}
+function go(d){UI.date=d;render();}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,ds=el.dataset;
+  switch(a){
+    case 'tab':UI.tab=ds.val;render();scrollTo(0,0);break;
+    case 'dprev':go(addDays(UI.date,-1));break;
+    case 'dnext':go(addDays(UI.date,1));break;
+    case 'dtoday':go(today());break;
+    case 'goto':go(ds.d);break;
+    case 'seg':{const v=ds.t==='n'?+ds.val:ds.val,cur=getVal(ds.set);setVal(ds.set,cur===v?null:v);render();break;}
+    case 'rest':{const r=dayRec(UI.date);if(r.rest)delete r.rest;else r.rest=true;save();render();break;}
+    case 'addw':{const mn=+$('#w-min').value;if(!(mn>0)){toast('운동 시간을 입력해 주세요.');return;}
+      dayRec(UI.date).workouts.push({t:$('#w-type').value,min:mn,int:+$('#w-int').value,note:$('#w-note').value.trim()});save();render();toast('운동 기록을 추가했어요');break;}
+    case 'delw':dayRec(UI.date).workouts.splice(+ds.i,1);save();render();break;
+    case 'meal':UI.meal=ds.val;render();break;
+    case 'mult':UI.mult=+ds.val;render();break;
+    case 'food':dayRec(UI.date).meals.push(mk(UI.meal,ds.id,UI.mult));save();render();toast(`${UI.meal}에 추가했어요`);break;
+    case 'addcustom':{const n=$('#c-n').value.trim(),k=+$('#c-k').value;if(!n||!(k>=0)||$('#c-k').value===''){toast('이름과 칼로리를 입력해 주세요.');return;}
+      dayRec(UI.date).meals.push({m:UI.meal,n,k:Math.round(k),p:r1(+$('#c-p').value||0),f:r1(+$('#c-f').value||0),c:r1(+$('#c-c').value||0)});save();render();toast('추가했어요');break;}
+    case 'delm':dayRec(UI.date).meals.splice(+ds.i,1);save();render();break;
+    case 'cup':{const r=dayRec(UI.date),n=+ds.n;r.water=(r.water||0)===n?n-1:n;save();render();break;}
+    case 'applykcal':{const p=S.profile,d=+ds.d;p.kcal=Math.round((p.kcal+d)/10)*10;p.carb=Math.max(100,Math.round((p.kcal-p.protein*4-p.fat*9)/4));save();render();toast(`목표 칼로리를 ${comma(p.kcal)}kcal로 조정했어요`);break;}
+    case 'range':UI.range=ds.val;render();break;
+    case 'autocalc':{const W=weights(),w=W.length?W[W.length-1].w:S.profile.startWeight;Object.assign(S.profile,calcTargets(S.profile,w));save();render();toast('권장 목표를 다시 계산했어요');break;}
+    case 'delph':{const o=S.monthly[UI.date.slice(0,7)];if(o&&o.photos){o.photos.splice(+ds.i,1);save();render();}break;}
+    case 'zoom':{const o=S.monthly[UI.date.slice(0,7)];$('#overlay').innerHTML=`<div class="lightbox" data-act="unzoom"><img src="${o.photos[+ds.i]}" alt="변화 사진 확대"></div>`;break;}
+    case 'unzoom':$('#overlay').innerHTML='';break;
+    case 'export':exportJSON();break;
+    case 'resetsample':if(confirm('모든 기록이 샘플 데이터로 바뀝니다. 계속할까요?')){S=sample();save();render();toast('샘플 데이터를 불러왔어요');}break;
+    case 'resetall':if(confirm('모든 기록이 삭제됩니다. 먼저 JSON 내보내기를 권장해요. 정말 새로 시작할까요?')){S={v:1,profile:defaultProfile(today()),daily:{},weekly:{},monthly:{}};save();UI.date=today();render();toast('초기화했어요');}break;
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='datepick'){if(el.value)go(el.value);return;}
+  if(el.id==='ph'&&el.files[0]){const key=UI.date.slice(0,7),o=S.monthly[key]||(S.monthly[key]={});o.photos=o.photos||[];
+    if(o.photos.length>=3){toast('사진은 월 3장까지 저장돼요.');el.value='';return;}
+    readPhoto(el.files[0],s=>{o.photos.push(s);save();render();toast('사진을 추가했어요');});return;}
+  if(el.id==='imp'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const d=JSON.parse(fr.result);if(!d||typeof d!=='object'||!d.daily||!d.profile)throw 0;
+      if(!confirm('현재 기록을 불러온 파일로 덮어씁니다. 계속할까요?'))return;S=migrate(d);save();render();toast('불러오기 완료');}catch(_){toast('올바른 백업 파일이 아니에요.');}};fr.readAsText(el.files[0]);return;}
+  if(el.dataset.set){
+    let v=el.value;if(el.dataset.t==='n'){v=v===''?null:parseFloat(v);if(Number.isNaN(v))v=null;}
+    setVal(el.dataset.set,v);
+    if(el.dataset.set==='profile.startDate'||el.tagName==='SELECT'){render();return;}
+    $('#summary').innerHTML=summaryHTML();dirty=true;
+  }
+});
+document.addEventListener('focusout',()=>{setTimeout(()=>{const a=document.activeElement;if(dirty&&!(a&&a.matches&&a.matches('input,select,textarea')))render();},0);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#overlay').innerHTML='';});
+render();
+</script>
+</body>
+</html>
