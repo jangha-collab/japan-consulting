@@ -238,8 +238,78 @@ function migrate(d){
 }
 function load(){try{const j=localStorage.getItem(KEY);if(j)return migrate(JSON.parse(j));}catch(e){}return sample();}
 let S=load();
-let UI={tab:'workout',date:today(),meal:'점심',mult:1,range:'90'};
+let UI={tab:'workout',date:today(),meal:'점심',mult:1,range:'90',ai:{status:'idle',items:[],error:'',model:'claude-haiku-5-5'}};
 let dirty=false;
+
+/* ---- AI 사진 분석 (Anthropic API, 사용자 본인 키 필요) ---- */
+const AI_KEY_LS='fl90.aikey';
+function getAiKey(){try{return localStorage.getItem(AI_KEY_LS)||'';}catch(e){return '';}}
+function setAiKey(v){try{if(v)localStorage.setItem(AI_KEY_LS,v);else localStorage.removeItem(AI_KEY_LS);}catch(e){}}
+const AI_PROMPT=`사진 속 식사를 분석해줘. 보이는 음식마다 이름(한글), 예상 1인분 분량, 칼로리(kcal), 단백질(g), 지방(g), 탄수화물(g)을 한국 가정식 기준으로 현실적으로 추정해.
+다른 설명 없이 아래 JSON 배열 형식으로만 답해:
+[{"name":"음식명(분량 포함)","kcal":숫자,"protein":숫자,"fat":숫자,"carb":숫자}]`;
+function fileToJpegBase64(file,maxSide){
+  return new Promise((resolve,reject)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        const sc=Math.min(1,maxSide/Math.max(img.width,img.height));
+        const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*sc));c.height=Math.max(1,Math.round(img.height*sc));
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        const durl=c.toDataURL('image/jpeg',.82),i=durl.indexOf(',');
+        if(i<0)return reject(new Error('이미지 변환 실패'));
+        resolve(durl.slice(i+1));
+      };
+      img.onerror=()=>reject(new Error('이미지를 읽지 못했어요.'));
+      img.src=fr.result;
+    };
+    fr.onerror=()=>reject(new Error('파일을 읽지 못했어요.'));
+    fr.readAsDataURL(file);
+  });
+}
+async function analyzePhoto(file){
+  const key=getAiKey();
+  if(!key){UI.ai={status:'error',items:[],error:'먼저 API 키를 입력해 저장해 주세요.',model:UI.ai.model};render();return;}
+  UI.ai={status:'loading',items:[],error:'',model:UI.ai.model};render();
+  try{
+    const b64=await fileToJpegBase64(file,1024);
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
+      'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','content-type':'application/json'
+    },body:JSON.stringify({model:UI.ai.model,max_tokens:1024,messages:[{role:'user',content:[
+      {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},
+      {type:'text',text:AI_PROMPT}
+    ]}]})});
+    if(!res.ok){
+      let msg='분석에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      if(res.status===401)msg='API 키가 올바르지 않아요. 키를 다시 확인해 저장해 주세요.';
+      else if(res.status===429)msg='요청이 많아요. 잠시 후 다시 시도해 주세요.';
+      else if(res.status===400){const j=await res.json().catch(()=>null);msg='요청 오류: '+(j&&j.error&&j.error.message?j.error.message:'사진 형식을 확인해 주세요.');}
+      else if(res.status===403)msg='이 네트워크에서 API 접속이 막혀 있어요(회사망 등). 다른 네트워크에서 시도해 보세요.';
+      UI.ai={status:'error',items:[],error:msg,model:UI.ai.model};render();return;
+    }
+    const data=await res.json();
+    const text=(data.content||[]).map(c=>c.text||'').join('');
+    const m=text.match(/\[[\s\S]*\]/);
+    if(!m)throw new Error('형식 오류');
+    const arr=JSON.parse(m[0]);
+    if(!Array.isArray(arr)||!arr.length)throw new Error('인식된 음식이 없어요.');
+    const items=arr.slice(0,12).map(x=>({
+      n:String(x.name||'음식').slice(0,50),
+      k:Math.max(0,Math.round(+x.kcal||0)),
+      p:r1(Math.max(0,+x.protein||0)),
+      f:r1(Math.max(0,+x.fat||0)),
+      c:r1(Math.max(0,+x.carb||0))
+    }));
+    UI.ai={status:'done',items,error:'',model:UI.ai.model};
+  }catch(e){
+    const raw=(e&&e.message)||'';
+    const known=/이미지|파일|형식 오류|인식된 음식/.test(raw);
+    const msg=known?raw:'분석에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요. (회사 네트워크가 외부 API를 막아둔 경우일 수 있어요.)';
+    UI.ai={status:'error',items:[],error:msg,model:UI.ai.model};
+  }
+  render();
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){toast('저장 공간이 부족해요. 사진을 줄이거나 JSON으로 내보내 주세요.');}}
 const EMPTY={workouts:[],meals:[]};
 const rec=d=>S.daily[d]||EMPTY;
@@ -505,6 +575,31 @@ function workoutTabHTML(){
 
 /* ---- 식단 탭 ---- */
 function macroRow(name,v,t,unit,cls=''){const left=t-v;return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;flex-wrap:wrap"><b>${name}</b><span>${comma(v)} / ${comma(t)}${unit} <span class="hint">(${left>=0?`${comma(left)}${unit} 남음`:`${comma(-left)}${unit} 초과`})</span></span></div>${bar(v/t*100,cls)}</div>`;}
+function aiSectionHTML(){
+  const key=getAiKey(),st=UI.ai;
+  let body;
+  if(!key){
+    body=`<div class="note info">🔑<div>사진으로 자동 계산하려면 <b>Anthropic API 키</b>가 필요해요. <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>에서 발급받아 아래에 붙여넣고 저장하세요. 키는 이 브라우저에만 저장되고 내보내기 파일에는 포함되지 않아요. 분석 1회마다 본인 Anthropic 계정에 소액 비용이 청구됩니다.</div></div>
+    <div class="row"><label style="flex:2 1 220px">API 키<input id="ai-key" type="password" placeholder="sk-ant-..." autocomplete="off"></label><button type="button" class="btn" data-act="savekey">저장</button></div>`;
+  }else{
+    body=`<div class="row" style="align-items:center">
+      <span class="badge good" style="min-height:40px">🔑 API 키 저장됨</span>
+      <label style="flex:1 1 180px">분석 모델<select id="ai-model"><option value="claude-haiku-5-5" ${st.model==='claude-haiku-5-5'?'selected':''}>빠르고 저렴 (Haiku)</option><option value="claude-sonnet-5-5" ${st.model==='claude-sonnet-5-5'?'selected':''}>더 정확함 (Sonnet)</option></select></label>
+      <label class="btn sec" style="cursor:pointer">📷 사진 촬영·업로드<input id="ai-photo" type="file" accept="image/*" capture="environment" hidden></label>
+      <button type="button" class="btn sec sm" data-act="delkey">키 삭제</button>
+    </div>`;
+    if(st.status==='loading')body+=`<div class="note info">⏳<div>사진을 분석하고 있어요. 몇 초 정도 걸려요…</div></div>`;
+    if(st.status==='error')body+=`<div class="note bad">⚠️<div>${esc(st.error)}</div></div>`;
+    if(st.status==='done'&&st.items.length){
+      body+=`<div class="tablewrap"><table id="ai-table"><thead><tr><th>음식(분량 포함, 수정 가능)</th><th>kcal</th><th>단백질g</th><th>지방g</th><th>탄수화물g</th><th></th></tr></thead><tbody>
+      ${st.items.map((it,i)=>`<tr data-i="${i}"><td><input type="text" class="ai-n" value="${esc(it.n)}"></td><td><input type="number" inputmode="numeric" class="ai-k" value="${it.k}" style="width:76px"></td><td><input type="number" inputmode="decimal" class="ai-p" value="${it.p}" style="width:64px"></td><td><input type="number" inputmode="decimal" class="ai-f" value="${it.f}" style="width:64px"></td><td><input type="number" inputmode="decimal" class="ai-c" value="${it.c}" style="width:64px"></td><td><button type="button" class="btn sm" data-act="addai" data-i="${i}">추가</button></td></tr>`).join('')}
+      </tbody></table></div>
+      <div class="row"><button type="button" class="btn" data-act="addallai">전체 ${UI.meal}에 추가</button><button type="button" class="btn sec" data-act="clearai">닫기</button></div>
+      <p class="hint">AI가 사진으로 추정한 값이라 오차가 있을 수 있어요. 실제 분량(밥 양·반찬 구성)에 맞게 숫자를 고친 뒤 추가하세요.</p>`;
+    }
+  }
+  return `<section class="card"><h2>📸 사진으로 식단 자동 계산 <span class="hint">(AI 분석 · 사진당 소액 비용)</span></h2>${body}</section>`;
+}
 function dietTabHTML(){
   const date=UI.date,p=S.profile,r=rec(date),T=totals(date),g=kcalGuide(),sc=dayScore(date),cups=Math.round(p.water/.25);
   const groups=[...new Set(FOODS.map(f=>f.g))];
@@ -513,6 +608,7 @@ function dietTabHTML(){
     return `<div class="mealhead"><span>${m}</span><span class="hint">${comma(s.k)}kcal · 단백질 ${Math.round(s.p)}g</span></div>${items.map(x=>`<div class="meal"><span>${esc(x.n)} <span class="hint">${x.k}kcal · P${x.p} F${x.f} C${x.c}</span></span><button type="button" data-act="delm" data-i="${x.i}" aria-label="삭제">✕</button></div>`).join('')}`;}).join('');
   const scoreBlock=sc?`<div class="note ${sc.score>=80?'good':sc.score>=60?'warn':'info'}">${sc.score>=80?'✅':sc.score>=60?'🟡':'💡'}<div><b>${date===today()?'오늘':md(date)} 점수 ${sc.score}점</b> — ${sc.score>=80?'80점 이상! 충분히 잘하고 있어요.':sc.score>=60?'조금 부족해요. 다음 끼니·저녁 걷기·물로 80점에 가까이 가 보세요.':'괜찮아요. 하루로 결정되지 않아요. 다음 끼니부터 가볍게 복귀하면 됩니다.'}<br><span class="hint">${sc.det.map(([n,a,m])=>`${n} ${a}/${m}`).join(' · ')}</span></div></div>`:'';
   return `
+  ${aiSectionHTML()}
   <section class="card"><h2>🍽️ ${date===today()?'오늘':md(date)} 섭취 현황</h2>
     ${macroRow('칼로리',T.k,p.kcal,'kcal',T.k>p.kcal+150?'bad':T.k>p.kcal?'warn':'')}
     ${macroRow('단백질',T.p,p.protein,'g','good')}
@@ -711,6 +807,15 @@ document.addEventListener('click',e=>{
     case 'addcustom':{const n=$('#c-n').value.trim(),k=+$('#c-k').value;if(!n||!(k>=0)||$('#c-k').value===''){toast('이름과 칼로리를 입력해 주세요.');return;}
       dayRec(UI.date).meals.push({m:UI.meal,n,k:Math.round(k),p:r1(+$('#c-p').value||0),f:r1(+$('#c-f').value||0),c:r1(+$('#c-c').value||0)});save();render();toast('추가했어요');break;}
     case 'delm':dayRec(UI.date).meals.splice(+ds.i,1);save();render();break;
+    case 'savekey':{const v=$('#ai-key').value.trim();if(!v){toast('API 키를 입력해 주세요.');return;}setAiKey(v);UI.ai={status:'idle',items:[],error:'',model:UI.ai.model};render();toast('API 키를 저장했어요');break;}
+    case 'delkey':if(confirm('저장된 API 키를 삭제할까요?')){setAiKey('');UI.ai={status:'idle',items:[],error:'',model:UI.ai.model};render();toast('API 키를 삭제했어요');}break;
+    case 'addai':{const tr=el.closest('tr'),n=tr.querySelector('.ai-n').value.trim()||'음식',k=Math.max(0,+tr.querySelector('.ai-k').value||0),p=Math.max(0,+tr.querySelector('.ai-p').value||0),f=Math.max(0,+tr.querySelector('.ai-f').value||0),c=Math.max(0,+tr.querySelector('.ai-c').value||0);
+      dayRec(UI.date).meals.push({m:UI.meal,n,k:Math.round(k),p:r1(p),f:r1(f),c:r1(c)});UI.ai.items.splice(+ds.i,1);save();render();toast(`${UI.meal}에 추가했어요`);break;}
+    case 'addallai':{const rows=[...document.querySelectorAll('#ai-table tbody tr')];if(!rows.length)return;
+      rows.forEach(tr=>{const n=tr.querySelector('.ai-n').value.trim()||'음식',k=Math.max(0,+tr.querySelector('.ai-k').value||0),p=Math.max(0,+tr.querySelector('.ai-p').value||0),f=Math.max(0,+tr.querySelector('.ai-f').value||0),c=Math.max(0,+tr.querySelector('.ai-c').value||0);
+        dayRec(UI.date).meals.push({m:UI.meal,n,k:Math.round(k),p:r1(p),f:r1(f),c:r1(c)});});
+      UI.ai={status:'idle',items:[],error:'',model:UI.ai.model};save();render();toast(`${UI.meal}에 모두 추가했어요`);break;}
+    case 'clearai':UI.ai={status:'idle',items:[],error:'',model:UI.ai.model};render();break;
     case 'cup':{const r=dayRec(UI.date),n=+ds.n;r.water=(r.water||0)===n?n-1:n;save();render();break;}
     case 'applykcal':{const p=S.profile,d=+ds.d;p.kcal=Math.round((p.kcal+d)/10)*10;p.carb=Math.max(100,Math.round((p.kcal-p.protein*4-p.fat*9)/4));save();render();toast(`목표 칼로리를 ${comma(p.kcal)}kcal로 조정했어요`);break;}
     case 'range':UI.range=ds.val;render();break;
@@ -726,6 +831,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const el=e.target;
   if(el.id==='datepick'){if(el.value)go(el.value);return;}
+  if(el.id==='ai-model'){UI.ai.model=el.value;return;}
+  if(el.id==='ai-photo'&&el.files[0]){analyzePhoto(el.files[0]);el.value='';return;}
   if(el.id==='ph'&&el.files[0]){const key=UI.date.slice(0,7),o=S.monthly[key]||(S.monthly[key]={});o.photos=o.photos||[];
     if(o.photos.length>=3){toast('사진은 월 3장까지 저장돼요.');el.value='';return;}
     readPhoto(el.files[0],s=>{o.photos.push(s);save();render();toast('사진을 추가했어요');});return;}
