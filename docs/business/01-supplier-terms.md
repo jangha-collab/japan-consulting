@@ -11,6 +11,7 @@
 | 이미지·상품정보 사용권 | 확인 필요 | |
 | 정품 증빙(서류 종류) | 확인 필요 | |
 | 재고 확인 방법·품절 통보 방식 | 확인 필요 | |
+| 관세·통관 부담 주체(DAP/DDP)와 운송장 제공 | 확인 필요 | |
 
 ## 브랜드에 보낼 영문 질문 메일 초안
 > 사용자가 내용을 읽고 직접 발송한다. 대괄호는 본인 정보로 교체.
@@ -28,6 +29,7 @@ I am preparing an online fashion business in South Korea, selling mainly through
 5. May we use your product images and descriptions for online sales? Is there a size chart we can use officially?
 6. Can you provide documents proving authenticity or official authorization as a reseller?
 7. How do we check stock availability, and how are you notified about out-of-stock items after an order?
+8. For shipments to South Korea, who is responsible for customs duties and taxes (DAP or DDP), and will you provide a tracking number?
 
 Thank you very much. I look forward to your reply.
 
